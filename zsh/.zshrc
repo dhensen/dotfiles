@@ -1,8 +1,18 @@
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
-export PATH="$HOME/.viazshrc:$PATH"
+typeset -U path PATH
 
-export PATH=$HOME/bin:$PATH:$HOME/.local/bin
+path_prepend_once() {
+    [[ -d "$1" ]] && path=("$1" $path)
+}
+
+path_append_once() {
+    [[ -d "$1" ]] && path+=("$1")
+}
+
+path_prepend_once "$HOME/.viazshrc"
+path_prepend_once "$HOME/bin"
+path_prepend_once "$HOME/.local/bin"
 
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -41,9 +51,9 @@ export EDITOR='nvim'
 
 
 # Yarn stuff
-export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
-export PATH="$HOME/.poetry/bin:$PATH"
+path_prepend_once "$HOME/.yarn/bin"
+path_prepend_once "$HOME/.config/yarn/global/node_modules/.bin"
+path_prepend_once "$HOME/.poetry/bin"
 
 # Password generator
 function genpasswd() {
@@ -112,4 +122,7 @@ fi
 source $ZSH/oh-my-zsh.sh
 
 # opencode
-export PATH=/home/dino/.opencode/bin:$PATH
+path_prepend_once "$HOME/.opencode/bin"
+
+typeset -U path PATH
+export PATH

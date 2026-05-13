@@ -1,6 +1,14 @@
 #!/bin/bash
 
-export PATH="/home/$USER/bin:$PATH"
+path_prepend_once() {
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$1:$PATH" ;;
+    esac
+}
+
+path_prepend_once "/home/$USER/bin"
+export PATH
 export HOST=$(hostname)
 export SA_PYTHON_PATH=/home/dino/.virtualenvs/standard-arbitrage-L4UDjNN2/bin/python
 
