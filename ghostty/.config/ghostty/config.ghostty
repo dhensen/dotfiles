@@ -7,5 +7,6 @@ cursor-style-blink = false
 
 window-padding-x = 0
 window-padding-y = 0
+window-padding-color = extend
 
 keybind = f11=toggle_fullscreen
