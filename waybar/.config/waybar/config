@@ -19,17 +19,22 @@
         "pulseaudio",
         "bluetooth",
         "network",
-        "cpu",
-        "memory",
-        "temperature",
+        "group/stats",
         "sway/language",
         "hyprland/language",
-        "battery",
-        "battery#bat2",
+        "group/power",
         "clock",
         "tray"
     ],
     // Modules configuration
+    "group/stats": {
+        "orientation": "horizontal",
+        "modules": ["cpu", "memory", "temperature"]
+    },
+    "group/power": {
+        "orientation": "horizontal",
+        "modules": ["battery", "battery#bat2"]
+    },
     "sway/workspaces": {
         "disable-scroll": true,
         "all-outputs": false,
@@ -178,7 +183,9 @@
     },
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
-        "format-wifi": "{essid} ({signalStrength}%) ",
+        "format-wifi": "{icon}",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"], // wifi signal 0-100%
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname} via {gwaddr}",
         "format-ethernet": "{ipaddr}/{cidr} ",
         "tooltip-format": "{ifname} via {gwaddr} ",
         "format-linked": "{ifname} (No IP) ",

@@ -15,7 +15,7 @@
   border: none;
   border-radius: 0;
   font-family: "Iosevka Nerd Font", "Font Awesome 7 Free", "Font Awesome 7 Free Solid", "Cantarell";
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   min-height: 0;
 }
@@ -61,8 +61,28 @@ tooltip label {
   border: 1px solid @border;
   border-radius: 10px;
   color: @text;
-  margin: 5px 3px;
+  margin: 5px 6px;
   padding: 0 13px;
+}
+
+/* modules grouped into one pill: the group draws the pill, its modules sit inside */
+#stats,
+#power {
+  background: @surface;
+  border: 1px solid @border;
+  border-radius: 10px;
+  margin: 5px 6px;
+  padding: 0 5px;
+}
+
+#stats #cpu,
+#stats #memory,
+#stats #temperature,
+#power #battery {
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0 8px;
 }
 
 #workspaces {
@@ -146,6 +166,7 @@ tooltip label {
 
 #language {
   color: @blue;
+  min-width: 24px; /* at 15px GTK sizes the label too narrow and shows "..." */
 }
 
 #idle_inhibitor {
