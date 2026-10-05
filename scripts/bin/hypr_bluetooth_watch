@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Show a notification whenever the Bluetooth radio turns on or off. The kernel
+# (thinkpad_acpi) toggles the radio on the Bluetooth key by itself, so this
+# follows rfkill events instead of racing it from a key bind.
+
+state() { rfkill -n -r -o SOFT list bluetooth | grep -qx blocked && echo off || echo on; }
+
+last=$(state)
+rfkill event | while read -r line; do
+    [[ $line == *" type 2 "* ]] || continue # 2 = bluetooth
+    current=$(state)
+    [ "$current" = "$last" ] && continue
+    last=$current
+    notify-send -h string:x-canonical-private-synchronous:bluetooth "Bluetooth $current"
+done

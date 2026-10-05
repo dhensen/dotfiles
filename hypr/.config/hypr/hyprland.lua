@@ -19,6 +19,7 @@ hl.monitor({ output = "DP-6",  mode = "preferred", position = "4480x0", scale = 
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("hypridle")
+    hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr_bluetooth_watch")
     hl.exec_cmd("swaybg --image ~/Pictures/Wallpapers/wallhaven-wyljqx.jpg --output '*' --mode fill")
 end)
 
@@ -135,3 +136,7 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "Volume down" })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, description = "Toggle mute" })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, description = "Toggle microphone mute" })
+
+-- other laptop keys
+-- (the Bluetooth key is toggled by the kernel, hypr_bluetooth_watch shows the new state)
+hl.bind("XF86Display", hl.dsp.exec_cmd("nwg-displays"), { description = "Display settings" })
