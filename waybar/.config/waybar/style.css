@@ -74,8 +74,8 @@ tooltip label {
   border-radius: 7px;
   color: @muted;
   margin: 3px 1px;
-  min-width: 34px;
-  padding: 0 10px;
+  min-width: 22px;
+  padding: 0 4px;
 }
 
 #workspaces button:hover {
