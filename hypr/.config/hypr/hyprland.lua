@@ -102,6 +102,7 @@ hl.bind(mainMod .. " + SPACE",  hl.dsp.exec_cmd("wofi --show drun"), { descripti
 hl.bind(mainMod .. " + slash",  hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr_cheatsheet"), { description = "Toggle keybind cheatsheet" })
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr_hide_private"), { description = "Hide Tor and Firefox private windows, unhide with password" })
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr_list_hidden"), { description = "List hidden private windows (password)" })
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Lock screen (hides private windows)" })
 hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo(),       { description = "Toggle pseudotile" })
 
 hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }),  { description = "Focus left" })

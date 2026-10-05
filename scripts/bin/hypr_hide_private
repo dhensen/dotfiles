@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Toggle hiding Tor Browser and Firefox private windows in Hyprland.
 # Unhiding asks for the password set through hypr_private_auth.
+# With --hide (used when locking) it never unhides, it only hides what is visible.
 # Hidden windows go to the special:hidden workspace; their original workspace
 # is remembered so they return to where they were.
 
@@ -15,7 +16,7 @@ private='select(.class == "Tor Browser" or (.class == "firefox" and (.title | en
 
 hidden=$(jq -r ".[] | $private | select(.workspace.name == \"special:hidden\") | .address" <<<"$clients")
 
-if [ -n "$hidden" ]; then
+if [ -n "$hidden" ] && [ "$1" != "--hide" ]; then
     "$(dirname "$0")/hypr_private_auth" || exit 1
     current=$(hyprctl activeworkspace -j | jq .id)
     for address in $hidden; do
@@ -24,8 +25,11 @@ if [ -n "$hidden" ]; then
     done
     rm -f "$state"
 else
-    jq -r ".[] | $private | \"\(.address) \(if .workspace.id > 0 then .workspace.id else \"\\\"\(.workspace.name)\\\"\" end)\"" <<<"$clients" > "$state"
+    [ -z "$hidden" ] && rm -f "$state"
+    visible=$(jq -r ".[] | $private | select(.workspace.name != \"special:hidden\") | \"\(.address) \(if .workspace.id > 0 then .workspace.id else \"\\\"\(.workspace.name)\\\"\" end)\"" <<<"$clients")
+    [ -n "$visible" ] || exit 0
+    echo "$visible" >> "$state"
     while read -r address _; do
         move "$address" '"special:hidden"'
-    done < "$state"
+    done <<<"$visible"
 fi
