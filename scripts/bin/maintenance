@@ -1,20 +1,25 @@
 #!/bin/bash
+# Clean up orphaned packages, package caches and old logs. Run it as yourself,
+# it asks for sudo where needed. SSD trimming is done weekly by fstrim.timer.
 
-set -ev
+set -e
 
-df -h
+df -h /
 
+# remove orphaned packages and their configs, again until none are left since
+# removing orphans can orphan their dependencies (stops if you decline)
+while orphans=$(pacman -Qtdq) && [ -n "$orphans" ]; do
+    sudo pacman -Rns $orphans || break
+done
 
-# recursively remove orphan packages and their configuration files
-[[ ! -z $(pacman -Qtdq) ]] && pacman -Rns $(pacman -Qtdq)
+# keep the latest 3 versions of installed packages, none of uninstalled ones
+sudo paccache -r
+sudo paccache -ruk0
 
-# delete cached versions of packages except latest 3
-paccache -r
+# AUR build files left by yay
+yay -Sc --aur
 
-# remove all versions of uninstalled packages
-paccache -ruk0
+# old journal logs
+sudo journalctl --vacuum-time=4weeks
 
-# trim SSD
-fstrim -v /
-
-df -h
+df -h /
