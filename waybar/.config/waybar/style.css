@@ -158,6 +158,20 @@ tooltip label {
   color: #11111b;
 }
 
+#bluetooth.on {
+  color: @blue;
+}
+
+#bluetooth.connected {
+  background: @blue;
+  color: #11111b;
+}
+
+#bluetooth.off,
+#bluetooth.disabled {
+  color: @muted;
+}
+
 #battery {
   color: @green;
 }
@@ -212,7 +226,6 @@ tooltip label {
 #cpu.warning,
 #temperature.warning,
 #battery.warning,
-#bluetooth.on,
 #pulseaudio.muted,
 #pulseaudio.source-muted,
 #custom-notification.dnd-notification,
