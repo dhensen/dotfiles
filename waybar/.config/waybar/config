@@ -131,15 +131,16 @@
     },
     "battery": {
         "bat": "BAT0",
+        "tooltip-format": "Internal battery (BAT0)\n{capacity}% · {timeTo}\nHealth {health}% · {cycles} cycles",
         "states": {
             "good": 95,
             "warning": 30,
             "critical": 15
         },
-        "format": "{capacity}% {icon}",
-        "format-charging": "{capacity}% ",
-        "format-plugged": "{capacity}% ",
-        "format-alt": "{time} {icon}",
+        "format": "󰌢  {capacity}% {icon}",
+        "format-charging": "󰌢  {capacity}% ",
+        "format-plugged": "󰌢  {capacity}% ",
+        "format-alt": "󰌢  {time} {icon}",
         // "format-good": "", // An empty format will hide the module
         // "format-full": "",
         "format-icons": [
@@ -152,15 +153,16 @@
     },
     "battery#bat2": {
         "bat": "BAT1",
+        "tooltip-format": "Swappable battery (BAT1)\n{capacity}% · {timeTo}\nHealth {health}% · {cycles} cycles",
         "states": {
             "good": 95,
             "warning": 30,
             "critical": 15
         },
-        "format": "{capacity}% {icon}",
-        "format-charging": "{capacity}% ",
-        "format-plugged": "{capacity}% ",
-        "format-alt": "{time} {icon}",
+        "format": "󰓡  {capacity}% {icon}",
+        "format-charging": "󰓡  {capacity}% ",
+        "format-plugged": "󰓡  {capacity}% ",
+        "format-alt": "󰓡  {time} {icon}",
         // "format-good": "", // An empty format will hide the module
         // "format-full": "",
         "format-icons": [
