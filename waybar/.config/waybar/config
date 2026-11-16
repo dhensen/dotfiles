@@ -67,10 +67,8 @@
     },
     "hyprland/workspaces": {
         "all-outputs": false,
-        "format": "{name}",
-        "persistent-workspaces": {
-            "*": 10 // always show 1-10 on every monitor, like bspwm
-        }
+        "format": "{name}"
+        // persistent workspaces (10 per monitor) come from the workspace rules in hyprland.lua
     },
     "keyboard-state": {
         "numlock": true,

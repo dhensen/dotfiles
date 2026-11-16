@@ -8,8 +8,41 @@
 -- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0",    scale = 1 })
-hl.monitor({ output = "DP-4",  mode = "preferred", position = "1920x0", scale = 1 })
-hl.monitor({ output = "DP-6",  mode = "preferred", position = "4480x0", scale = 1 })
+hl.monitor({ output = "DP-4",  mode = "preferred", position = "1920x0", scale = 1.5 }) -- 4K 32", logical 2560x1440
+hl.monitor({ output = "DP-6",  mode = "preferred", position = "4480x0", scale = 1 }) -- right of the scaled DP-4 (1920 + 2560)
+
+
+--------------------
+---- WORKSPACES ----
+--------------------
+
+-- 10 workspaces per monitor, like bspwm desktops: 1-10 on eDP-1, 11-20 on DP-4, 21-30 on DP-6.
+-- Persistent, so they always exist (and waybar shows them) even when empty.
+local workspaces_per_monitor = 10
+local monitor_order = { "eDP-1", "DP-4", "DP-6" }
+local monitor_offset = {} -- monitor name -> first workspace id minus one
+
+for mi, name in ipairs(monitor_order) do
+    monitor_offset[name] = (mi - 1) * workspaces_per_monitor
+    for i = 1, workspaces_per_monitor do
+        hl.workspace_rule({
+            workspace  = tostring(monitor_offset[name] + i),
+            monitor    = name,
+            persistent = true,
+        })
+    end
+end
+
+-- Workspace `i` (1-10) of the focused monitor, e.g. 3 on eDP-1 but 13 on DP-4.
+local function local_workspace(i)
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.focused then
+            local offset = monitor_offset[m.name] or (m.id * workspaces_per_monitor)
+            return offset + i
+        end
+    end
+    return i
+end
 
 
 -------------------
@@ -19,6 +52,8 @@ hl.monitor({ output = "DP-6",  mode = "preferred", position = "4480x0", scale = 
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("hypridle")
+    hl.exec_cmd("systemctl --user start gammastep.service") -- night light, config in ~/.config/gammastep/config.ini
+    hl.exec_cmd("kanshi") -- output profiles on hotplug, see ~/.config/kanshi/config
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr_bluetooth_watch")
     hl.exec_cmd("swaybg --image ~/Pictures/Wallpapers/wallhaven-wyljqx.jpg --output '*' --mode fill")
 end)
@@ -111,15 +146,23 @@ hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }), { description 
 hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "up" }),    { description = "Focus up" })
 hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "down" }),  { description = "Focus down" })
 
--- mainMod + [0-9] switches workspace, mainMod + SHIFT + [0-9] moves the window there
+-- mainMod + [0-9] switches to workspace 1-10 *of the focused monitor* (11-20 on the
+-- second monitor, etc.), mainMod + SHIFT + [0-9] moves the window there.
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }),       { description = "Go to workspace " .. i })
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
+    hl.bind(mainMod .. " + " .. key, function()
+        hl.dispatch(hl.dsp.focus({ workspace = local_workspace(i) }))
+    end, { description = "Go to workspace " .. i .. " of this monitor" })
+    hl.bind(mainMod .. " + SHIFT + " .. key, function()
+        hl.dispatch(hl.dsp.window.move({ workspace = local_workspace(i) }))
+    end, { description = "Move window to workspace " .. i .. " of this monitor" })
 end
 
-hl.bind(mainMod .. " + bracketleft",  hl.dsp.focus({ workspace = "m-1" }), { description = "Workspace to the left" })
-hl.bind(mainMod .. " + bracketright", hl.dsp.focus({ workspace = "m+1" }), { description = "Workspace to the right" })
+-- m-1 / m+1 cycle through the workspaces of the focused monitor (wraps around)
+hl.bind(mainMod .. " + bracketleft",  hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace on this monitor" })
+hl.bind(mainMod .. " + bracketright", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace on this monitor" })
+hl.bind(mainMod .. " + SHIFT + bracketleft",  hl.dsp.window.move({ workspace = "m-1" }), { description = "Move window to previous workspace on this monitor" })
+hl.bind(mainMod .. " + SHIFT + bracketright", hl.dsp.window.move({ workspace = "m+1" }), { description = "Move window to next workspace on this monitor" })
 
 hl.bind(mainMod .. " + TAB",         hl.dsp.focus({ workspace = "previous" }),       { description = "Switch to previous workspace" })
 hl.bind(mainMod .. " + SHIFT + TAB", hl.dsp.window.move({ workspace = "previous" }), { description = "Move window to previous workspace" })
