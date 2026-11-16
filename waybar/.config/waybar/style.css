@@ -277,3 +277,28 @@ tooltip label {
     background-color: @yellow;
   }
 }
+
+/* batteries share the #power pill, which clears their background, so the
+   global "red bg + dark text" warning style above would leave dark text on a
+   dark pill. Inside the pill: tint the text, and only draw a red chip when
+   actually draining. */
+#power #battery.warning {
+  color: @yellow;
+}
+
+#power #battery.critical {
+  color: @red;
+}
+
+#power #battery.warning.discharging,
+#power #battery.critical.discharging {
+  background: @red;
+  border-radius: 7px;
+  color: #11111b;
+  margin: 4px 0;
+}
+
+#power #battery.charging,
+#power #battery.plugged {
+  color: @green;
+}
