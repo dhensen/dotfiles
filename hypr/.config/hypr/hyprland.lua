@@ -162,7 +162,7 @@ hl.config({
         rounding = 5,
 
         blur = {
-            enabled           = true,
+            enabled           = false, -- nothing translucent uses it; saves GPU work at 4K
             size              = 3, -- minimum 1
             passes            = 1, -- minimum 1
             new_optimizations = true,
@@ -174,10 +174,19 @@ hl.config({
     },
 })
 
-hl.animation({ leaf = "windows",    enabled = true, speed = 7,  bezier = "default" })
-hl.animation({ leaf = "border",     enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "fade",       enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 6,  bezier = "default" })
+-- Short animations with fast-settling curves: fewer frames per animation means a dropped
+-- frame at 4K is less noticeable. Workspaces fade rather than slide a full 4K screen.
+-- speed is in tenths of a second.
+hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+hl.curve("almostLinear", { type = "bezier", points = { {0.5, 0.5}, {0.75, 1} } })
+hl.curve("quick",        { type = "bezier", points = { {0.15, 0}, {0.1, 1} } })
+
+hl.animation({ leaf = "windows",    enabled = true, speed = 3,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "windowsIn",  enabled = true, speed = 3,   bezier = "easeOutQuint", style = "popin 87%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "quick",        style = "popin 87%" })
+hl.animation({ leaf = "border",     enabled = true, speed = 3,   bezier = "easeOutQuint" })
+hl.animation({ leaf = "fade",       enabled = true, speed = 2,   bezier = "quick" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "almostLinear", style = "fade" })
 
 
 ---------------------
