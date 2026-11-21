@@ -16,33 +16,95 @@ hl.monitor({ output = "DP-6",  mode = "preferred", position = "4480x0", scale = 
 ---- WORKSPACES ----
 --------------------
 
--- 10 workspaces per monitor, like bspwm desktops: 1-10 on eDP-1, 11-20 on DP-4, 21-30 on DP-6.
+-- 10 workspaces per enabled monitor, like bspwm desktops, numbered in monitor_order:
+-- with all three on, 1-10 on eDP-1, 11-20 on DP-4, 21-30 on DP-6; with only the Dell
+-- on (laptop screen disabled by kanshi), just 1-10 on DP-4.
 -- Persistent, so they always exist (and waybar shows them) even when empty.
 local workspaces_per_monitor = 10
 local monitor_order = { "eDP-1", "DP-4", "DP-6" }
-local monitor_offset = {} -- monitor name -> first workspace id minus one
 
-for mi, name in ipairs(monitor_order) do
-    monitor_offset[name] = (mi - 1) * workspaces_per_monitor
+-- Enabled monitors, known ones first in monitor_order, unknown ones after by id.
+local function active_monitors()
+    local rank = {}
+    for i, name in ipairs(monitor_order) do rank[name] = i end
+    local list = {}
+    for _, m in ipairs(hl.get_monitors()) do list[#list + 1] = m end
+    table.sort(list, function(a, b)
+        local ra, rb = rank[a.name] or (100 + a.id), rank[b.name] or (100 + b.id)
+        return ra < rb
+    end)
+    return list
+end
+
+-- monitor name -> first workspace id minus one, for the monitors enabled right now
+local function monitor_offsets()
+    local offsets = {}
+    for mi, m in ipairs(active_monitors()) do
+        offsets[m.name] = (mi - 1) * workspaces_per_monitor
+    end
+    return offsets
+end
+
+local function monitor_signature()
+    local names = {}
+    for _, m in ipairs(active_monitors()) do names[#names + 1] = m.name end
+    return table.concat(names, ",")
+end
+
+-- Monitors aren't known yet during the very first load; fall back to all of them.
+local loaded_signature = monitor_signature()
+local offsets_at_load = monitor_offsets()
+if loaded_signature == "" then
+    for mi, name in ipairs(monitor_order) do offsets_at_load[name] = (mi - 1) * workspaces_per_monitor end
+end
+
+for name, offset in pairs(offsets_at_load) do
     for i = 1, workspaces_per_monitor do
         hl.workspace_rule({
-            workspace  = tostring(monitor_offset[name] + i),
+            workspace  = tostring(offset + i),
             monitor    = name,
             persistent = true,
         })
     end
 end
 
--- Workspace `i` (1-10) of the focused monitor, e.g. 3 on eDP-1 but 13 on DP-4.
+-- Workspace `i` (1-10) of the focused monitor, e.g. 3 on the first monitor but 13 on the second.
 local function local_workspace(i)
+    local offsets = monitor_offsets()
     for _, m in ipairs(hl.get_monitors()) do
         if m.focused then
-            local offset = monitor_offset[m.name] or (m.id * workspaces_per_monitor)
-            return offset + i
+            return (offsets[m.name] or 0) + i
         end
     end
     return i
 end
+
+-- Windows on a workspace outside its monitor's range (e.g. 13 after the monitor that
+-- owned 11-20 went away) move to the same slot in range (3 on a monitor owning 1-10).
+local function rehome_windows()
+    local offsets = monitor_offsets()
+    for _, ws in ipairs(hl.get_workspaces()) do
+        local offset = ws.monitor and offsets[ws.monitor.name]
+        if ws.id and ws.id > 0 and offset and not ws.is_empty
+            and (ws.id <= offset or ws.id > offset + workspaces_per_monitor) then
+            local target = offset + (ws.id - 1) % workspaces_per_monitor + 1
+            for _, w in ipairs(ws:get_windows()) do
+                hl.dispatch(hl.dsp.window.move({ workspace = target, window = "address:" .. w.address, follow = false }))
+            end
+        end
+    end
+end
+
+-- When monitors are enabled/disabled, reload so the persistent rules match, then rehome.
+local function on_monitors_changed()
+    if monitor_signature() ~= loaded_signature then
+        hl.dispatch(hl.dsp.reload_config())
+    end
+end
+hl.on("monitor.added", on_monitors_changed)
+hl.on("monitor.removed", on_monitors_changed)
+hl.on("monitor.layout_changed", on_monitors_changed)
+hl.on("config.reloaded", rehome_windows)
 
 
 -------------------
