@@ -202,6 +202,26 @@ hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hy
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr_list_hidden"), { description = "List hidden private windows (password)" })
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Lock screen (hides private windows)" })
 hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo(),       { description = "Toggle pseudotile" })
+hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ mode = "fullscreen" }), { description = "Toggle fullscreen (covers bar)" })
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" }),  { description = "Toggle maximize (keeps bar and gaps)" })
+
+-- Monocle like bspwm's `bspc desktop -l next`: toggle the focused workspace between
+-- Hyprland's monocle layout (every window full size, stacked) and normal tiling.
+-- A workspace rule set at runtime overrides the one from config; a config reload
+-- (editing this file, or a monitor change) puts every workspace back to tiling.
+local monocle_workspaces = {}
+hl.bind(mainMod .. " + M", function()
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.focused and m.active_workspace and m.active_workspace.id then
+            local id = m.active_workspace.id
+            monocle_workspaces[id] = not monocle_workspaces[id] or nil
+            hl.workspace_rule({
+                workspace = tostring(id),
+                layout    = monocle_workspaces[id] and "monocle" or "dwindle",
+            })
+        end
+    end
+end, { description = "Toggle monocle layout on this workspace" })
 
 hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }),  { description = "Focus left" })
 hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
