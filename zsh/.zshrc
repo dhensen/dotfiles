@@ -1,7 +1,12 @@
-# PATH
-export PATH="$HOME/.opencode/bin:/opt/homebrew/opt/libpq/bin:$HOME/bin:$HOME/.local/bin:$PATH"
-export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
-export PATH="$HOME/.poetry/bin:$PATH"
+# PATH: this file is shared between macOS and Linux machines, so only prepend
+# directories that exist here. The resulting order is the same as before:
+# poetry, yarn, yarn global, opencode, libpq, ~/bin, ~/.local/bin, then $PATH.
+for _d in "$HOME/.local/bin" "$HOME/bin" /opt/homebrew/opt/libpq/bin "$HOME/.opencode/bin" \
+          "$HOME/.config/yarn/global/node_modules/.bin" "$HOME/.yarn/bin" "$HOME/.poetry/bin"; do
+    [[ -d "$_d" ]] && path=("$_d" $path)
+done
+unset _d
+export PATH
 
 export AI_COMMIT_ENV_FILE="$HOME/.env.ai-commit"
 export DOCKER_CLI_HINTS=false
@@ -61,8 +66,12 @@ alias ta='tmux attach || tmux new'
 alias tk='tmux kill-server'
 alias hf='history | fzf'
 alias ass=ssh-add
-alias sa='ssh-add ~/.ssh/id_rsa'
-alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+# Plain ssh-add loads every default key (id_rsa, id_ed25519, ...), so this works
+# on machines without an RSA key too.
+alias sa='ssh-add'
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+fi
 alias v=edit
 alias n2='nvim --clean -u ~/.config/nvim/init2.lua'
 
@@ -75,28 +84,6 @@ function genpasswd() {
     local l=$1
     [ "$l" = "" ] && l=20
     tr -dc A-Za-z0-9_ < /dev/urandom | head -c ${l} | xargs
-}
-
-function aws-login() {
-    if [ -n "$1" ]; then
-        if [ "$(grep -c $1 ~/.aws/config)" -lt 1 ]; then
-            echo "profile $1 not found"
-        else
-            unset AWS_ACCESS_KEY_ID
-            unset AWS_SECRET_ACCESS_KEY
-            unset AWS_SECURITY_TOKEN
-            unset AWS_SESSION_EXPIRATION
-            unset AWS_SESSION_TOKEN
-            unset AWS_VAULT
-            aws-vault exec $1 --
-            export AWS_PROFILE=$1
-            if [ -n "$TMUX_PANE" ]; then
-                tmux rename-window -t${TMUX_PANE} ${AWS_PROFILE}
-            fi
-        fi
-    else
-        echo "profile as an argument required"
-    fi
 }
 
 edit() {
@@ -126,7 +113,7 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
         eval "$(dircolors ~/.dircolors)"
     fi
 
-    export BROWSER=firefox
+    command -v firefox >/dev/null && export BROWSER=firefox
     export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
     if [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
@@ -136,7 +123,7 @@ fi
 
 zstyle ":completion:*:commands" rehash 1
 
-export RANGER_LOAD_DEFAULT_RC=FALSE
+command -v ranger >/dev/null && export RANGER_LOAD_DEFAULT_RC=FALSE
 export LESS="-R -F -X $LESS"
 export AWS_EC2_METADATA_DISABLED=true
 
@@ -144,7 +131,8 @@ if [ -f "$HOME/bin/zshrc_$HOST" ]; then
     . "$HOME/bin/zshrc_$HOST"
 fi
 
-if [ -f "$HOME/bin/aws_login" ]; then
+# aws-login (in ~/bin/aws_login) wraps aws-vault; only load it where that exists.
+if [ -f "$HOME/bin/aws_login" ] && command -v aws-vault >/dev/null; then
     source "$HOME/bin/aws_login"
 fi
 

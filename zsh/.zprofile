@@ -21,7 +21,7 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 else
   export npm_config_prefix="$HOME/.local"
 
-  xinput set-prop "Logitech Wireless Receiver Mouse" 314 0 2>/dev/null
+  command -v xinput >/dev/null && xinput set-prop "Logitech Wireless Receiver Mouse" 314 0 2>/dev/null
 fi
 
 export WINIT_X11_SCALE_FACTOR=1
