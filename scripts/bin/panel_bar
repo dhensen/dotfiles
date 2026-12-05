@@ -75,5 +75,5 @@ while read -r line; do
             temperature=$(mod "$payload" "$color")
             ;;
     esac
-    printf '%s\n' "%{l}${wm_infos}%{O16}${title}%{c}${clock}%{r}${coin}${build}${essid}${battery}${memory}${temperature}${volume}${signout}%{O${TRAY_WIDTH}}"
+    printf '%s\n' "%{l}${wm_infos}%{O16}${title}%{c}${clock}%{r}${coin}${build}${essid}${battery}${memory}${temperature}${volume}${signout}%{O12}%{O${TRAY_WIDTH}}"
 done

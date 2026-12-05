@@ -25,8 +25,8 @@ fi
 
 HEIGHT=$(echo "24 * $HIDPI_SCALE_FACTOR" | bc)
 LINE_HEIGHT=$(echo "2 * $HIDPI_SCALE_FACTOR" | bc)
-# Nerd Font: text and icons from one font (Font Awesome codepoints included)
-FONT="FiraCode Nerd Font:size=10"
+# Nerd Font Propo: text and icons from one font; icons get their real width (no clipping)
+FONT="FiraCode Nerd Font Propo:size=10"
 FIFO=/tmp/panel-fifo
 
 # Track the current offset for making a bar per monitor, so we can make bars with specific geometries.
