@@ -1,111 +1,79 @@
 #!/bin/bash
+# Reads "<letter><payload>" lines from the panel fifo and prints lemonbar markup.
+#   W bspwm state   T window title   C clock "date|time"   E network
+#   M memory        R cpu temp       V volume              B battery
+#   D reboot needed Q misc
+# Module payloads are "<icon> <text>"; the icon gets COLOR_ICON.
 
 . panel_colors
 
-signout=$(echo -e "\uf08b Bye!")
+# defaults for hosts whose panel_colors.* predates these names
+: "${COLOR_ICON:=$COLOR_FOREGROUND}" "${COLOR_DIM:=$COLOR_FOREGROUND}"
+: "${COLOR_ACCENT:=$COLOR_FOREGROUND}" "${COLOR_WARN:=#fff6c177}" "${COLOR_CRIT:=#ffeb6f92}"
+: "${TRAY_WIDTH:=130}"
+
+GAP='%{O18}'       # space between right-hand modules
+PAD='%{O10}'       # padding inside a desktop cell
 
 num_mon=$(bspc query -M | wc -l)
 
+# neutralise lemonbar markup in untrusted text (titles, SSIDs): only "%{" is special
+esc() { printf '%s' "${1//%\{/% \{}"; }
+
+# "<icon> <text>" -> colored icon + text
+mod() {
+    local payload=$1 color=${2:-$COLOR_FOREGROUND}
+    local icon=${payload%% *} text=${payload#* }
+    [ "$icon" = "$payload" ] && text=
+    printf '%s' "%{F$COLOR_ICON}${icon}%{F-} %{F$color}$(esc "$text")%{F-}${GAP}"
+}
+
+signout="%{A:prompt_signout:}%{F$COLOR_CRIT}$(printf '')%{F-}%{A}"
+
 while read -r line; do
-  case "$line" in
-    T*)
-      line="${line#?}"
-      title="%{F${COLOR_FOREGROUND}}${line}"
-      ;;
-    W2*)
-      desktops=""
-      IFS=":"
-      set -- ${line#?}
-      while [[ $# -gt 0 ]]; do
-        case "$1" in
-          [ofu]*) desktops=" ${desktops}%{U${COLOR_NORMAL}}%{+u}        %{-u}    " ;;
-          [OFU]*) desktops=" ${desktops}%{U${COLOR_FOCUSED}}%{+u}        %{-u}    " ;;
-        esac
-        shift
-      done
-      ;;
-    W*)
-        # bspwm internal state
-        wm_infos=""
-        IFS=':'
-        set -- ${line#?}
-        while [ $# -gt 0 ] ; do
-            item=$1
-            name=${item#?}
-            case $item in
-                M*)
-                    # active monitor
-                    if [ $num_mon -gt 1 ] ; then
-                        wm_infos="$wm_infos %{F$COLOR_ACTIVE_MONITOR_FG}%{B$COLOR_ACTIVE_MONITOR_BG}$PADDING${name}$PADDING%{B-}%{F-}  "
-                    fi
-                    ;;
-                m*)
-                    # inactive monitor
-                    if [ $num_mon -gt 1 ] ; then
-                        wm_infos="$wm_infos %{F$COLOR_INACTIVE_MONITOR_FG}%{B$COLOR_INACTIVE_MONITOR_BG}$PADDING${name}$PADDING%{B-}%{F-}  "
-                    fi
-                    ;;
-                O*)
-                    # focused occupied desktop
-                    wm_infos="${wm_infos}%{F$COLOR_FOCUSED_OCCUPIED_FG}%{B$COLOR_FOCUSED_OCCUPIED_BG}%{U$COLOR_FOREGROUND}%{+u}$PADDING${name}$PADDING%{-u}%{B-}%{F-}"
-                    ;;
-                F*)
-                    # focused free desktop
-                    wm_infos="${wm_infos}%{F$COLOR_FOCUSED_FREE_FG}%{B$COLOR_FOCUSED_FREE_BG}%{U$COLOR_FOREGROUND}%{+u}$PADDING${name}$PADDING%{-u}%{B-}%{F-}"
-                    ;;
-                U*)
-                    # focused urgent desktop
-                    wm_infos="${wm_infos}%{F$COLOR_FOCUSED_URGENT_FG}%{B$COLOR_FOCUSED_URGENT_BG}%{U$COLOR_FOREGROUND}%{+u}$PADDING${name}$PADDING%{-u}%{B-}%{F-}"
-                    ;;
-                o*)
-                    # occupied desktop
-                    wm_infos="${wm_infos}%{F$COLOR_OCCUPIED_FG}%{B$COLOR_OCCUPIED_BG}%{A:bspc desktop -f ${name}:}$PADDING${name}$PADDING%{A}%{B-}%{F-}"
-                    ;;
-                f*)
-                    # free desktop
-                    wm_infos="${wm_infos}%{F$COLOR_FREE_FG}%{B$COLOR_FREE_BG}%{A:bspc desktop -f ${name}:}$PADDING${name}$PADDING%{A}%{B-}%{F-}"
-                    ;;
-                u*)
-                    # urgent desktop
-                    wm_infos="${wm_infos}%{F$COLOR_URGENT_FG}%{B$COLOR_URGENT_BG}$PADDING${name}$PADDING%{B-}%{F-}"
-                    ;;
-            esac
-            shift
-        done
-        ;;
-    C*)
-      line="${line#?}"
-      time="%{F${COLOR_FOREGROUND}}${line,,}$PADDING"
-      ;;
-    V*)
-      # alsa volume
-      volume="${line#?}$PADDING"
-      ;;
-    M*)
-      # memory
-      memory="${line#?}$PADDING"
-      ;;
-    B*)
-      # battery
-      battery="${line#?}$PADDING"
-      ;;
-    E*)
-      # essid
-      essid="${line#?}$PADDING"
-      ;;
-    D*)
-      # build status
-      build="${line#?}$PADDING"
-      ;;
-    R*)
-      # temperature
-      temperature="${line#?}$PADDING"
-      ;;
-    Q*)
-      # build status
-      coin="${line#?}$PADDING"
-      ;;
-  esac
-  STALONE_PADDING="                        "
-  printf "%s\n" "%{l}${wm_infos}  ${title} %{c}${desktops}%{r}${coin}${build}${essid}${battery}${memory}${temperature}${volume}${time}%{A:prompt_signout:}${signout}%{A}$STALONE_PADDING$PADDING"
+    case "$line" in
+        T*)
+            title="%{F$COLOR_DIM}$(esc "${line#?}")%{F-}"
+            ;;
+        W*)
+            wm_infos=""
+            IFS=':'
+            set -- ${line#?}
+            unset IFS
+            while [ $# -gt 0 ]; do
+                item=$1
+                name=${item#?}
+                case $item in
+                    M*) [ "$num_mon" -gt 1 ] && wm_infos+="%{F$COLOR_ACTIVE_MONITOR_FG}%{B$COLOR_ACTIVE_MONITOR_BG}${PAD}${name}${PAD}%{B-}%{F-}" ;;
+                    m*) [ "$num_mon" -gt 1 ] && wm_infos+="%{F$COLOR_INACTIVE_MONITOR_FG}%{B$COLOR_INACTIVE_MONITOR_BG}${PAD}${name}${PAD}%{B-}%{F-}" ;;
+                    O*) wm_infos+="%{F$COLOR_FOCUSED_OCCUPIED_FG}%{B$COLOR_FOCUSED_OCCUPIED_BG}%{U$COLOR_ACCENT}%{+u}${PAD}${name}${PAD}%{-u}%{B-}%{F-}" ;;
+                    F*) wm_infos+="%{F$COLOR_FOCUSED_FREE_FG}%{B$COLOR_FOCUSED_FREE_BG}%{U$COLOR_ACCENT}%{+u}${PAD}${name}${PAD}%{-u}%{B-}%{F-}" ;;
+                    U*) wm_infos+="%{F$COLOR_FOCUSED_URGENT_FG}%{B$COLOR_FOCUSED_URGENT_BG}%{U$COLOR_ACCENT}%{+u}${PAD}${name}${PAD}%{-u}%{B-}%{F-}" ;;
+                    o*) wm_infos+="%{F$COLOR_OCCUPIED_FG}%{A:bspc desktop -f ${name}:}${PAD}${name}${PAD}%{A}%{F-}" ;;
+                    f*) wm_infos+="%{F$COLOR_FREE_FG}%{A:bspc desktop -f ${name}:}${PAD}${name}${PAD}%{A}%{F-}" ;;
+                    u*) wm_infos+="%{F$COLOR_URGENT_FG}%{A:bspc desktop -f ${name}:}${PAD}${name}${PAD}%{A}%{F-}" ;;
+                esac
+                shift
+            done
+            ;;
+        C*)
+            line=${line#?}
+            clock="%{F$COLOR_DIM}${line%%|*}%{F-}  %{F$COLOR_ACCENT}${line#*|}%{F-}"
+            ;;
+        E*) essid=$(mod "${line#?}") ;;
+        M*) memory=$(mod "${line#?}") ;;
+        V*) volume=$(mod "${line#?}") ;;
+        B*) battery=$(mod "${line#?}") ;;
+        Q*) coin=$(mod "${line#?}") ;;
+        D*) build="%{F$COLOR_CRIT}$(esc "${line#?}")%{F-}${GAP}" ;;
+        R*)
+            payload=${line#?}
+            t=${payload#* }; t=${t%%[!0-9]*}
+            color=$COLOR_FOREGROUND
+            [ -n "$t" ] && [ "$t" -ge 65 ] && color=$COLOR_WARN
+            [ -n "$t" ] && [ "$t" -ge 80 ] && color=$COLOR_CRIT
+            temperature=$(mod "$payload" "$color")
+            ;;
+    esac
+    printf '%s\n' "%{l}${wm_infos}%{O16}${title}%{c}${clock}%{r}${coin}${build}${essid}${battery}${memory}${temperature}${volume}${signout}%{O${TRAY_WIDTH}}"
 done

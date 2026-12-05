@@ -7,14 +7,14 @@ function output_volume() {
 
 	if [ "$MUTE_STATE" = 'no' ]; then
 		if [ $VOLUME -ge 70 ]; then
-			echo -e V'\uf028' $VOLUME
+			echo -e "V\uf028 ${VOLUME}%"
 		elif [ $VOLUME -gt 0 -a $VOLUME -lt 70 ]; then
-			echo -e V'\uf027' $VOLUME
+			echo -e "V\uf027 ${VOLUME}%"
 		else
-			echo -e V'\uf026' $VOLUME
+			echo -e "V\uf026 ${VOLUME}%"
 		fi
 	else
-		echo -e V'\uf6a9' $VOLUME
+		echo -e "V\uf466 muted"
 	fi
 }
 

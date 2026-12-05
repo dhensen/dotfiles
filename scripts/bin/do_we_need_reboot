@@ -1,14 +1,14 @@
 #!/bin/bash
 
 function needs_reboot() {
-    current_kernel_version=$(uname -a | grep -oP "\d{1,2}\.\d{1,2}\.\d{1,2}-arch\d{1,2}-\d{1,2}")
+    current_kernel_version=$(uname -r)
 
     #echo "current running kernel version: ${current_kernel_version}"
 
     if [ ! -d "/lib/modules/${current_kernel_version}" ];
     then
         for fifo in $(ls /tmp/panel-fifo*); do
-            echo "D%{F#ff0000}Reboot Required%{F-}" >"$fifo" &
+            echo -e "D\uf021 reboot required" >"$fifo" &
             echo "Reboot Required"
         done
     # we are never going to need to clear this status without rebooting...

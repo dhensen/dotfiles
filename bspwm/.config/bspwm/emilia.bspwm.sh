@@ -13,7 +13,7 @@ wallpaper.sh &
 
 # tray and applets
 pkill -x stalonetray
-stalonetray -i 24 -geometry 1x1-1+0 &
+stalonetray -i 24 -geometry 1x1-1+0 -bg '#232136' &
 run_once nm-applet
 run_once blueman-applet
 run_once lxpolkit                 # polkit password prompts

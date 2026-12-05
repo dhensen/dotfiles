@@ -11,8 +11,7 @@ if [ $? -eq 0 ]; then
 
         if [[ "$cache" != "$cpu_temp" ]]
         then
-            cpu_temp_2dec=$(printf "%0.2f" $cpu_temp)
-            echo -e "R\uf2cb CPU ${cpu_temp_2dec}"
+            echo -e "R\uf2c9 $(printf '%.0f' "$cpu_temp")°C"
             cache=$cpu_temp
         fi
         sleep 1
@@ -28,8 +27,7 @@ if [ $? -eq 0 ]; then
 
         if [[ "$cache" != "$cpu_temp" ]]
         then
-            cpu_temp_2dec=$(printf "%0.2f" $cpu_temp)
-            echo -e "R\uf2cb CPU ${cpu_temp_2dec}"
+            echo -e "R\uf2c9 $(printf '%.0f' "$cpu_temp")°C"
             cache=$cpu_temp
         fi
         sleep 1
