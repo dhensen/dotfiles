@@ -61,7 +61,6 @@ alias ta='tmux attach || tmux new'
 alias tk='tmux kill-server'
 alias hf='history | fzf'
 alias ass=ssh-add
-alias sa='ssh-add ~/.ssh/id_rsa'
 alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 alias v=edit
 alias n2='nvim --clean -u ~/.config/nvim/init2.lua'
