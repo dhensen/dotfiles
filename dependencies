@@ -2,8 +2,7 @@ stow
 bspwm
 sxhkd
 dunst
-stalonetray
-lemonbar-xft-git
+polybar
 xtitle-git
 termite
 dmenu

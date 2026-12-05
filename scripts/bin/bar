@@ -1,18 +1,8 @@
 #!/bin/bash
-# Start the status bar: polybar on every monitor (tray on the primary),
-# or the old lemonbar panel when polybar isn't installed.
+# Start the status bar: polybar on every monitor (tray on the primary).
 # Safe to run again (bspwmrc runs it on every `bspc wm -r`).
 
-pkill -x panel
 pkill -x polybar
-rm -f /tmp/panel-fifo*
-
-if ! command -v polybar >/dev/null; then
-    exec setsid panel
-fi
-
-# polybar's tray module replaces stalonetray
-pkill -x stalonetray
 
 [ -f ~/.env ] && . ~/.env
 right="reboot wlan eth memory cputemp pulseaudio"

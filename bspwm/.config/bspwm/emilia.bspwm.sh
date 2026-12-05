@@ -27,8 +27,6 @@ picom --config ~/.config/picom.conf -b
 pkill -x xautolock
 xautolock -corners "0-00" -time 5 -locker lock.sh &!
 
-pgrep -f cc_token_monitor >/dev/null || cc_token_monitor &
-
 # notify when earlyoom kills something
 pgrep -f 'journalctl.*earlyoom' >/dev/null ||
     (sleep 5 && journalctl -S "$(date "+%F %T")" --no-pager -f -u earlyoom.service |

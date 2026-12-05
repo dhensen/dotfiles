@@ -1,3 +1,0 @@
-#!/bin/bash
-
-iwconfig $WIFI_INTERFACE | grep -Po "Signal level=\K([0-9-]*)"

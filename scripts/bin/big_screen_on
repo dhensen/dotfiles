@@ -1,5 +1,4 @@
 #/bin/bash
 xrandr --output DP-2 --auto
 setup_monitors
-pkill panel
-panel  &!
+bar

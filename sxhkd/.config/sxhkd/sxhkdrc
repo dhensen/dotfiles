@@ -161,8 +161,7 @@ super + r
 
 # Volume
 XF86Audio{RaiseVolume,LowerVolume,Mute}
-  volumectl {up 2, down 2, toggle-mute}; \
-  panel_volume
+  volumectl {up 2, down 2, toggle-mute}
 
 # Music Controls
 XF86Audio{Next,Play,Prev}
@@ -187,8 +186,6 @@ super + Escape
 
 button6
   volumectl up 2
-  panel_volume
 
 button7
   volumectl down 2
-  panel_volume

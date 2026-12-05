@@ -3,9 +3,7 @@
 
 pkill mpd
 pkill redshift
-pkill panel
 pkill -x polybar
-pkill stalonetray
 pkill dunst
 pkill picom
 
