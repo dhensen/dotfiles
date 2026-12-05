@@ -118,11 +118,6 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
     alias feh='feh --scale-down'
     alias bim=vim
 
-    if [[ $TERM == xterm-termite && -n "$DISPLAY" ]]; then
-        . /etc/profile.d/vte.sh
-        __vte_osc7
-    fi
-
     if [ -f ~/.dircolors ]; then
         eval "$(dircolors ~/.dircolors)"
     fi
