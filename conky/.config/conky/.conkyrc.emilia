@@ -1,74 +1,101 @@
--- vim: ts=4 sw=4 noet ai cindent syntax=lua
+-- emilia conky — Rose Pine Moon, matches bspwm border colors
+-- vim: ts=4 sw=4 et syntax=lua
 
 conky.config = {
+    -- placement
     alignment = 'bottom_right',
-    background = false,
-    border_width = 0,
-    cpu_avg_samples = 2,
-	default_color = 'white',
-    default_outline_color = 'white',
-    default_shade_color = 'white',
-    draw_borders = false,
-    draw_graph_borders = true,
-    draw_outline = false,
-    draw_shades = false,
-    use_xft = true,
-    font = 'Roboto Mono:size=8',
     gap_x = 30,
     gap_y = 30,
-    minimum_height = 5,
-	minimum_width = 5,
-    net_avg_samples = 2,
-    no_buffers = true,
-    out_to_console = false,
-    out_to_stderr = false,
-    extra_newline = false,
+    minimum_width = 360,
+    maximum_width = 360,
+
+    -- window: translucent card (base #232136 at ~85% opacity), composited by picom
     own_window = true,
     own_window_class = 'Conky',
     own_window_type = 'desktop',
-	own_window_transparent = true,
-	own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
-	own_window_argb_visual = true,
-	own_window_argb_value = 255,
-    stippled_borders = 0,
-    update_interval = 2.0,
+    own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
+    own_window_color = '#232136d9',
+    border_inner_margin = 18,
+    border_outer_margin = 0,
+    border_width = 0,
+    draw_borders = false,
+    draw_outline = false,
+    draw_shades = false,
+    draw_graph_borders = true,
+    double_buffer = true,
+
+    -- text
+    use_xft = true,
+    font = 'FiraCode Nerd Font:size=10',
+    override_utf8_locale = true,
     uppercase = false,
     use_spacer = 'none',
-    show_graph_scale = false,
-    show_graph_range = false,
-	double_buffer = true
+
+    -- sampling
+    update_interval = 2.0,
+    cpu_avg_samples = 2,
+    net_avg_samples = 2,
+    no_buffers = true,
+    top_name_width = 18,
+    if_up_strictness = 'address',
+
+    -- Rose Pine Moon
+    default_color = 'e0def4',   -- text
+    color0 = '908caa',          -- subtle (labels)
+    color1 = '6e6a86',          -- muted
+    color2 = '9ccfd8',          -- foam (accent)
+    color3 = 'c4a7e7',          -- iris
+    color4 = 'f6c177',          -- gold
+    color5 = 'eb6f92',          -- love (warnings)
+    color6 = '3e8fb0',          -- pine
+    color7 = '393552',          -- overlay (graph borders)
+    default_bar_width = 360,
+    default_bar_height = 5,
+    default_graph_width = 360,
+    default_graph_height = 28,
 }
 
 conky.text = [[
-$nodename - $sysname $kernel on $machine
+${font FiraCode Nerd Font:bold:size=26}${color2}${time %H:%M}${font}${alignr}${color0}${time %A}  ${color}${time %d %b %Y}
+${color1}${hr 1}
+${color0}${nodename}  ${color1}·${color0}  ${kernel}${alignr}${color1}up ${color0}${uptime_short}
 
-${color}Uptime:$color $uptime
+${color2}  CPU${color0}  Ryzen 9 5950X${alignr}${if_match ${hwmon k10temp temp 1} >= 80}${color5}${else}${color4}${endif}${hwmon k10temp temp 1}°C
+${color7}${cpugraph cpu0 28,360 3e8fb0 9ccfd8 -t}
+${color}${cpu cpu0}%${color0}  ${freq_g} GHz${alignr}${color1}load ${color0}${loadavg}
 
-${color}CPU Usage:$color $cpu%
-${cpubar cpu0 18}
-${color}RAM Usage:$color $mem/$memmax - $memperc%
-${membar 18}
+${color2}󰍛  MEM${alignr}${color}${mem}${color0} / ${memmax}  ${color2}${memperc}%
+${color2}${membar}
+${color0}swap${alignr}${color}${swap}${color0} / ${swapmax}
 
-${color}${font Roboto Mono:style=Bold:size=9}File systems:${font}
- /     $color${fs_used /}/${fs_size /} ${fs_bar 18 /}
- /boot $color${fs_used /boot}/${fs_size /boot} ${fs_bar 18 /boot}
- /data3 $color${fs_used /data3}/${fs_size /data3} ${fs_bar 18 /data3}
- /data4 $color${fs_used /data4}/${fs_size /data4} ${fs_bar 18 /data4}
+${color2}󰢮  GTX 1060${alignr}${color4}${nvidia temp}°C  ${color}${nvidia gpuutil}%
+${color0}vram${alignr}${color}${nvidia memused}${color0} / ${nvidia memmax} MiB
+${color2}󰢮  MI50${alignr}${color4}${hwmon amdgpu temp 2}°C  ${color}${cat /sys/bus/pci/devices/0000:0d:00.0/gpu_busy_percent}%
+${color0}vram${alignr}${color}${execi 10 awk '{printf "%.1f", $1/1073741824}' /sys/bus/pci/devices/0000:0d:00.0/mem_info_vram_used}${color0} / 32 GiB
 
-${color}${font Roboto Mono:style=Bold:size=9}Networking:${font}
-Internal IP:$color ${addr enp6s0}
-External IP:$color ${execi 3600 wget -q -O - http://checkip.amazonaws.com/}
-Up:$color ${upspeed enp6s0} ${color} - Down:$color ${downspeed enp6s0}
+${color2}󰋊  DISKS${alignr}${color0}raid ${color}${execi 60 awk '/^md/{n=$1} /blocks/{match($0,/\[[U_]+\]/); s=s n substr($0,RSTART,RLENGTH)" "} END{print s}' /proc/mdstat}
+${color0}/      ${color}${fs_used /}${color0} / ${fs_size /}${alignr}${color2}${fs_used_perc /}%
+${color6}${fs_bar /}
+${color0}/data3 ${color}${fs_used /data3}${color0} / ${fs_size /data3}${alignr}${color2}${fs_used_perc /data3}%
+${color6}${fs_bar /data3}
+${color0}/data4 ${color}${fs_used /data4}${color0} / ${fs_size /data4}${alignr}${color2}${fs_used_perc /data4}%
+${color6}${fs_bar /data4}
+${color0}/boot  ${color}${fs_used /boot}${color0} / ${fs_size /boot}${alignr}${color2}${fs_used_perc /boot}%
 
-${color}Processes:$color $processes  ${color}Running:$color $running_processes
+${if_up enp6s0}\
+${color2}󰈀  NET${color0}  enp6s0  ${color}${addr enp6s0}${alignr}${color0}${execi 3600 curl -s -m 5 https://checkip.amazonaws.com}
+${color2} ${color}${downspeed enp6s0}${goto 205}${color3} ${color}${upspeed enp6s0}
+${color7}${downspeedgraph enp6s0 28,170 3e8fb0 9ccfd8 -t}${goto 205}${color7}${upspeedgraph enp6s0 28,170 6e6a86 c4a7e7 -t}
+${else}\
+${color2}󰖩  NET${color0}  wlp4s0  ${color}${addr wlp4s0}${alignr}${color0}${execi 3600 curl -s -m 5 https://checkip.amazonaws.com}
+${color2} ${color}${downspeed wlp4s0}${goto 205}${color3} ${color}${upspeed wlp4s0}
+${color7}${downspeedgraph wlp4s0 28,170 3e8fb0 9ccfd8 -t}${goto 205}${color7}${upspeedgraph wlp4s0 28,170 6e6a86 c4a7e7 -t}
+${endif}\
 
-${color}Name              PID   CPU%   MEM%
-${color} ${top name 1} ${top pid 1} ${top cpu 1} ${top mem 1}
-${color} ${top name 2} ${top pid 2} ${top cpu 2} ${top mem 2}
-${color} ${top name 3} ${top pid 3} ${top cpu 3} ${top mem 3}
-${color} ${top name 4} ${top pid 4} ${top cpu 4} ${top mem 4}
-${color} ${top name 5} ${top pid 5} ${top cpu 5} ${top mem 5}
-${color} ${top name 6} ${top pid 6} ${top cpu 6} ${top mem 6}
-${color} ${top name 7} ${top pid 7} ${top cpu 7} ${top mem 7}
-
+${color2}  TOP${color0}  ${processes} procs, ${running_processes} running${alignr}cpu    mem
+${color}${top name 1}${alignr}${color4}${top cpu 1}${color0}  ${top mem 1}
+${color}${top name 2}${alignr}${color0}${top cpu 2}  ${top mem 2}
+${color}${top name 3}${alignr}${color0}${top cpu 3}  ${top mem 3}
+${color}${top name 4}${alignr}${color0}${top cpu 4}  ${top mem 4}
+${color}${top name 5}${alignr}${color0}${top cpu 5}  ${top mem 5}
 ]]
