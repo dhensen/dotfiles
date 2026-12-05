@@ -1,7 +1,8 @@
 #!/bin/sh
 # put machine dependent stuff here
 
-stalonetray &
+# polybar has its own tray; stalonetray only for the lemonbar fallback
+command -v polybar >/dev/null || stalonetray &
 snixembed --fork
 
 pkill -x wallpaper.sh

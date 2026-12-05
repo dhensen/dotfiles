@@ -80,8 +80,8 @@ pgrep -x sxhkd >/dev/null || setsid sxhkd &
 pkill -x dunst
 dunst &
 
-pkill panel
-setsid panel &
+# status bar: polybar (falls back to the lemonbar panel), see ~/bin/bar
+bar
 
 [ -f ~/.config/conky/.conkyrc.$HOST ] && { pkill -x conky; conky -c ~/.config/conky/.conkyrc.$HOST & }
 

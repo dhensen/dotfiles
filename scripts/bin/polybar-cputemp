@@ -1,0 +1,12 @@
+#!/bin/bash
+# CPU temperature for polybar: finds k10temp (AMD) or coretemp (Intel) by name.
+# Colors: gold from 65°C, red from 80°C.
+for h in /sys/class/hwmon/hwmon*; do
+    read -r name < "$h/name"
+    case $name in k10temp|coretemp) read -r t < "$h/temp1_input"; break ;; esac
+done
+[ -z "$t" ] && exit 0
+t=$((t / 1000))
+if   [ "$t" -ge 80 ]; then echo "%{F#eb6f92}${t}°C%{F-}"
+elif [ "$t" -ge 65 ]; then echo "%{F#f6c177}${t}°C%{F-}"
+else echo "${t}°C"; fi
