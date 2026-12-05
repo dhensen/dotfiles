@@ -1,4 +1,5 @@
-#!/bin/bash
+# ~/.xprofile — sourced by /etc/gdm/Xsession with /bin/sh before the
+# session (bspwm) starts. Keep it POSIX sh: no bash-isms.
 
 path_prepend_once() {
     case ":$PATH:" in
@@ -7,49 +8,29 @@ path_prepend_once() {
     esac
 }
 
-path_prepend_once "/home/$USER/bin"
+path_prepend_once "$HOME/bin"
 export PATH
 export HOST=$(hostname)
 export SA_PYTHON_PATH=/home/dino/.virtualenvs/standard-arbitrage-L4UDjNN2/bin/python
 
-xset r rate 220 30
+# ssh: use the systemd user agent (ssh-agent.service) in GUI apps too,
+# same socket as ~/.zprofile uses for terminals
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
-if [ -x /usr/bin/numlockx ]; then
-    /usr/bin/numlockx on
-fi
+[ -x /usr/bin/numlockx ] && /usr/bin/numlockx on
 
 if [ "$GDMSESSION" = "bspwm" ]; then
-    # keyboard
-    # toggle between us and us+alt-intl (deadkeys) with shift+toggle
+    # keyboard: toggle us / us-alt-intl (dead keys) by pressing both shifts
     setxkbmap -layout us,us -variant ,alt-intl -option grp:shifts_toggle
     xset r rate 180 30
-    #xbindkeys &
 
-    # mouse
-    xsetroot -cursor_name left_ptr
-#    unclutter &
-
-    # other programs
-    eval $(ssh-agent)
-    #redshift -m randr -r -l 52.0685:4.5094 -t 5700:3000 &
-
-#    [ ! -s ~/.config/mpd/pid ] && mpd
-
-    # compositor
-    #picom --config ~/.config/picom.conf -CG &
-    #picom --experimental-backends --config /dev/null --vsync -b -CG
-    #picom --config ~/.config/picom2.conf -b
-    #picom -b
-
-    # swap 8 and 9 so that back and forward buttons are the way I like it
-    if [ -n "$(lsusb | grep -o '09da:9066')" ]; then
-        xmodmap -e 'pointer = 1 2 3 4 5 6 7 9 8 10 11 12' &
+    # Trust mouse (09da:9066): swap buttons 8 and 9 so back/forward are right
+    if lsusb | grep -q '09da:9066'; then
+        xmodmap -e 'pointer = 1 2 3 4 5 6 7 9 8 10 11 12'
     fi
-    # todo: run only when using that trust mouse
 
+    # java apps misbehave with non-reparenting WMs
     export _JAVA_AWT_WM_NONREPARENTING=1
-    java_nonreparenting_wm_hack.sh
-    #(sleep 5 && journalctl -S "$(date "+%F %T")" --no-pager -f -u earlyoom.service | notifier "EarlyOOM" &)
+else
+    xset r rate 220 30
 fi
-
-export SA_PYTHON_PATH=/home/dino/.virtualenvs/standard-arbitrage-L4UDjNN2/bin/python
