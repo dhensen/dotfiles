@@ -68,6 +68,7 @@ alias ta='tmux attach || tmux new'
 alias tk='tmux kill-server'
 alias hf='history | fzf'
 alias ass=ssh-add
+alias lsblk-clean='lsblk -o NAME,MAJ:MIN,RM,SIZE,RO,TYPE,MOUNTPOINT'
 if [[ "$OSTYPE" == "darwin"* ]]; then
     alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 fi
@@ -114,7 +115,6 @@ lr_claude() {
 }
 
 if [[ "$OSTYPE" != "darwin"* ]]; then
-    export SUDO_ASKPASS=/usr/bin/ksshaskpass
     alias feh='feh --scale-down'
     # plain ssh-add loads every default key (id_rsa, id_ed25519, ...); not on macOS
     alias sa='ssh-add'
@@ -152,6 +152,11 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 source "$HOME/bin/tmux-auto-window-name"
+
+# Greenchoice shell setup (claude wrapper, gwa); only present on machines with the Greenchoice repos.
+if [ -f "$HOME/work/greenchoice/config/init.zsh" ]; then
+    source "$HOME/work/greenchoice/config/init.zsh"
+fi
 
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"
