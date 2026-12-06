@@ -17,6 +17,12 @@ family = "IosevkaTerm Nerd Font Mono"
 action = "ToggleFullscreen"
 key = "F11"
 
+# Shift+Enter sends ESC+CR so apps (Claude Code) can insert a newline
+[[keyboard.bindings]]
+key = "Enter"
+mods = "Shift"
+chars = "\u001b\r"
+
 [window]
 opacity = 1.0
 
