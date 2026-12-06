@@ -24,7 +24,7 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 ## Private API keys
 
 API keys belong in `$HOME/.config/dotfiles/secrets.env`, outside this repository.
-The file is loaded automatically by `zsh/.zprofile` for new login shells.
+The file is loaded automatically by `zsh/.zprofile` and `zsh/.zshrc`, so every new shell has the keys.
 
 Create it with permissions that allow only your user to read and write it:
 

@@ -10,6 +10,10 @@ done
 unset _d
 export PATH
 
+# Private API keys, kept outside the repo (see README). .zprofile loads them too,
+# but terminals such as Konsole start non-login shells that skip .zprofile.
+[ -r "$HOME/.config/dotfiles/secrets.env" ] && . "$HOME/.config/dotfiles/secrets.env"
+
 export AI_COMMIT_ENV_FILE="$HOME/.env.ai-commit"
 export DOCKER_CLI_HINTS=false
 export EDITOR=nvim
