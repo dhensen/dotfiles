@@ -1,7 +1,9 @@
 -- Hyprland config, shared by every host. Wayland counterpart of the bspwm session:
 -- key binds follow ~/.config/sxhkd/sxhkdrc, looks follow bspwmrc + picom.conf.
 -- Machine specifics (monitors, keyboard, GPU env, extra autostart) live in
--- hosts/<hostname>.lua, loaded below.
+-- hosts/<hostname>.lua, loaded at the end. A host file can also replace the
+-- shared key binds, window rules and autostart through the globals
+-- SHARED_BINDS, SHARED_RULES and AUTOSTART (barleduc does, to keep its own setup).
 -- API reference: /usr/share/hypr/stubs/hl.meta.lua, https://wiki.hypr.land
 
 local home = os.getenv("HOME")
@@ -101,17 +103,22 @@ end
 ------------------
 -- from bspwmrc
 
-hl.window_rule({ name = "gimp",       match = { class = "^(Gimp|gimp)" },          workspace = "9", float = true })
-hl.window_rule({ name = "chromium",   match = { class = "^(chromium|Chromium)$" }, workspace = "1" })
-hl.window_rule({ name = "firefox",    match = { class = "^(firefox|Firefox)$" },   workspace = "2" })
-hl.window_rule({ name = "discord",    match = { class = "^(discord)$" },           workspace = "10" })
-hl.window_rule({ name = "spotify",    match = { class = "^(Spotify|spotify)$" },   workspace = "10" })
-hl.window_rule({ name = "floaters",   match = { class = "^(Skype|gnome-calculator|org.gnome.Calculator|xcalc|XCalc|Gtkdialog|gtkdialog)$" }, float = true })
-hl.window_rule({ name = "pip",        match = { title = "^(Picture-in-Picture)$" }, float = true, pin = true })
+SHARED_RULES = {}
+local function rule(spec)
+    SHARED_RULES[#SHARED_RULES + 1] = hl.window_rule(spec)
+end
+
+rule({ name = "gimp",       match = { class = "^(Gimp|gimp)" },          workspace = "9", float = true })
+rule({ name = "chromium",   match = { class = "^(chromium|Chromium)$" }, workspace = "1" })
+rule({ name = "firefox",    match = { class = "^(firefox|Firefox)$" },   workspace = "2" })
+rule({ name = "discord",    match = { class = "^(discord)$" },           workspace = "10" })
+rule({ name = "spotify",    match = { class = "^(Spotify|spotify)$" },   workspace = "10" })
+rule({ name = "floaters",   match = { class = "^(Skype|gnome-calculator|org.gnome.Calculator|xcalc|XCalc|Gtkdialog|gtkdialog)$" }, float = true })
+rule({ name = "pip",        match = { title = "^(Picture-in-Picture)$" }, float = true, pin = true })
 
 -- conky dashboard: lives on the hidden "dashboard" workspace, Super+I shows it
 -- (conky can't sit below windows on Wayland the way it did on the bspwm desktop)
-hl.window_rule({ name = "conky", match = { class = "^(Conky)$" },
+rule({ name = "conky", match = { class = "^(Conky)$" },
                  workspace = "special:dashboard silent", float = true, center = true, no_initial_focus = true })
 
 -------------------
@@ -120,10 +127,11 @@ hl.window_rule({ name = "conky", match = { class = "^(Conky)$" },
 -- from sxhkdrc; bspwm-only ideas without a Hyprland equivalent are noted
 
 local mod = "SUPER"
+SHARED_BINDS = {}
 local function bind(keys, dsp, desc, opts)
     opts = opts or {}
     opts.description = desc
-    hl.bind(keys, dsp, opts)
+    SHARED_BINDS[#SHARED_BINDS + 1] = hl.bind(keys, dsp, opts)
 end
 local function run(cmd) return hl.dsp.exec_cmd(cmd) end
 
@@ -197,8 +205,8 @@ bind(mod .. " + V",         hl.dsp.window.move({ workspace = "special:hidden", f
 bind(mod .. " + SHIFT + V", hl.dsp.workspace.toggle_special("hidden"), "Show hidden windows")
 
 -- mouse
-hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "Drag window" })
-hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
+bind(mod .. " + mouse:272", hl.dsp.window.drag(),   "Drag window",   { mouse = true })
+bind(mod .. " + mouse:273", hl.dsp.window.resize(), "Resize window", { mouse = true })
 
 -- programs
 bind(mod .. " + RETURN", run("alacritty"), "Terminal")
@@ -230,18 +238,22 @@ bind("mouse_right", run(bin .. "volumectl down 2"), "Volume down (thumb wheel)")
 -------------------
 ---- AUTOSTART ----
 -------------------
--- runs once per session, not on config reload
+-- Run once per session (not on config reload), after the host file had its say.
+-- Processes started by a previous bspwm session survive logout, so replace them.
+
+AUTOSTART = {
+    "waybar",
+    "dunst",
+    "hypridle",
+    "systemctl --user start hyprpolkitagent",
+    "nm-applet --indicator",
+    "blueman-applet",
+    "awww-daemon",
+    "sh -c 'pkill -x wallpaper.sh; exec " .. bin .. "wallpaper.sh'",
+}
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("dunst")
-    hl.exec_cmd("hypridle")
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("nm-applet --indicator")
-    hl.exec_cmd("blueman-applet")
-    hl.exec_cmd("awww-daemon")
-    -- processes started by a previous bspwm session survive logout; replace them
-    hl.exec_cmd("sh -c 'pkill -x wallpaper.sh; exec " .. bin .. "wallpaper.sh'")
+    for _, cmd in ipairs(AUTOSTART) do hl.exec_cmd(cmd) end
 end)
 
 -------------------

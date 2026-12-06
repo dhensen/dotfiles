@@ -1,0 +1,6 @@
+# barleduc: sourced by ~/.zshrc. greetd starts Hyprland without a login shell,
+# so terminals there never read ~/.zprofile; set what it would have.
+export npm_config_prefix="$HOME/.local"
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && path=("$PYENV_ROOT/bin" $path)
+command -v pyenv >/dev/null && eval "$(pyenv init - zsh)"

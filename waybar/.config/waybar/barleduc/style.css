@@ -1,0 +1,304 @@
+@define-color bg rgba(17, 17, 27, 0.78);
+@define-color surface rgba(24, 24, 37, 0.78);
+@define-color surface_hi rgba(49, 50, 68, 0.82);
+@define-color border rgba(205, 214, 244, 0.16);
+@define-color text #cdd6f4;
+@define-color muted #7f849c;
+@define-color blue #89b4fa;
+@define-color green #a6e3a1;
+@define-color peach #fab387;
+@define-color yellow #f9e2af;
+@define-color red #f38ba8;
+@define-color mauve #cba6f7;
+
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "Iosevka Nerd Font", "Font Awesome 7 Free", "Font Awesome 7 Free Solid", "Cantarell";
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @text;
+}
+
+tooltip {
+  background: rgba(17, 17, 27, 0.96);
+  border: 1px solid @border;
+  border-radius: 7px;
+}
+
+tooltip label {
+  color: @text;
+  padding: 8px 10px;
+}
+
+#workspaces,
+#clock,
+#language,
+#custom-pacman,
+#sway-mode,
+#idle_inhibitor,
+#custom-weather,
+#cpu,
+#disk,
+#memory,
+#temperature,
+#pulseaudio,
+#pulseaudio.bluetooth,
+#battery,
+#mode,
+#network,
+#tray,
+#backlight,
+#custom-notification,
+#bluetooth,
+#custom-scratchpad-indicator {
+  background: @surface;
+  border: 1px solid @border;
+  border-radius: 10px;
+  color: @text;
+  margin: 5px 6px;
+  padding: 0 13px;
+}
+
+/* modules grouped into one pill: the group draws the pill, its modules sit inside */
+#stats,
+#power {
+  background: @surface;
+  border: 1px solid @border;
+  border-radius: 10px;
+  margin: 5px 6px;
+  padding: 0 5px;
+}
+
+#stats #cpu,
+#stats #memory,
+#stats #temperature,
+#power #battery {
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0 8px;
+}
+
+#workspaces {
+  padding: 0 5px;
+}
+
+#workspaces button {
+  background: transparent;
+  border-radius: 7px;
+  color: @muted;
+  margin: 3px 1px;
+  min-width: 22px;
+  padding: 0 4px;
+}
+
+#workspaces button:hover {
+  background: @surface_hi;
+  color: @text;
+}
+
+#workspaces button.persistent {
+  color: @mauve;
+}
+
+#workspaces button.empty {
+  color: @muted;
+  opacity: 0.62;
+}
+
+#workspaces button.visible,
+#workspaces button.current_output {
+  background: rgba(137, 180, 250, 0.16);
+  color: @blue;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+  background: @blue;
+  color: #11111b;
+  opacity: 1;
+}
+
+#workspaces button.urgent {
+  background: @red;
+  color: #11111b;
+  opacity: 1;
+}
+
+#window {
+  background: @surface;
+  border: 1px solid @border;
+  border-radius: 10px;
+  color: @muted;
+  margin: 5px 12px;
+  padding: 0 16px;
+}
+
+#clock {
+  color: @blue;
+}
+
+#pulseaudio {
+  color: @mauve;
+}
+
+#network {
+  color: @green;
+}
+
+#cpu {
+  color: @peach;
+}
+
+#memory {
+  color: @yellow;
+}
+
+#temperature {
+  color: @red;
+}
+
+#language {
+  color: @blue;
+  min-width: 24px; /* at 15px GTK sizes the label too narrow and shows "..." */
+}
+
+#idle_inhibitor {
+  color: @muted;
+  padding: 0 18px;
+}
+
+#idle_inhibitor.activated {
+  background: @mauve;
+  color: #11111b;
+}
+
+#bluetooth.on {
+  color: @blue;
+}
+
+#bluetooth.connected {
+  background: @blue;
+  color: #11111b;
+}
+
+#bluetooth.off,
+#bluetooth.disabled {
+  color: @muted;
+}
+
+#battery {
+  color: @green;
+}
+
+#battery.charging,
+#battery.plugged {
+  background: rgba(166, 227, 161, 0.18);
+  color: @green;
+}
+
+#custom-scratchpad-indicator {
+  color: @peach;
+}
+
+#custom-media {
+  background: @surface;
+  border: 1px solid @border;
+  border-radius: 10px;
+  color: @green;
+  font-weight: 700;
+  margin: 5px 3px;
+  padding: 0 13px;
+}
+
+#custom-power {
+  background: @red;
+  border-radius: 10px;
+  color: #11111b;
+  font-weight: 700;
+  margin: 5px 3px;
+  padding: 0 13px;
+}
+
+#tray > .active,
+#tray > .passive {
+  background-color: transparent;
+}
+
+#tray menu {
+  background: rgba(17, 17, 27, 0.96);
+  border: 1px solid @border;
+  color: @text;
+}
+
+#mode,
+#network.disconnected,
+#memory.critical,
+#cpu.critical,
+#temperature.critical,
+#battery.critical,
+#memory.warning,
+#cpu.warning,
+#temperature.warning,
+#battery.warning,
+#pulseaudio.muted,
+#pulseaudio.source-muted,
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+  background: @red;
+  color: #11111b;
+}
+
+#battery.warning.discharging,
+#mode,
+#memory.critical,
+#cpu.critical,
+#temperature.critical,
+#battery.critical.discharging {
+  animation-name: blink-warning;
+  animation-duration: 0.8s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes blink-warning {
+  from {
+    background-color: @red;
+  }
+
+  to {
+    background-color: @yellow;
+  }
+}
+
+/* batteries share the #power pill, which clears their background, so the
+   global "red bg + dark text" warning style above would leave dark text on a
+   dark pill. Inside the pill: tint the text, and only draw a red chip when
+   actually draining. */
+#power #battery.warning {
+  color: @yellow;
+}
+
+#power #battery.critical {
+  color: @red;
+}
+
+#power #battery.warning.discharging,
+#power #battery.critical.discharging {
+  background: @red;
+  border-radius: 7px;
+  color: #11111b;
+  margin: 4px 0;
+}
+
+#power #battery.charging,
+#power #battery.plugged {
+  color: @green;
+}

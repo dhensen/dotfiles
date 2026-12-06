@@ -1,0 +1,18 @@
+# kanshi output profiles. A profile applies when exactly its set of outputs is connected.
+# The Dell is matched by EDID description, so the scale follows it onto any connector.
+# Hyprland's own hl.monitor rules in ~/.config/hypr/hyprland.lua stay as the fallback.
+
+profile laptop {
+    output eDP-1 enable mode 1920x1080@60.031Hz position 0,0 scale 1
+}
+
+profile laptop-dell {
+    output eDP-1 disable
+    output "Dell Inc. DELL U3223QE 7TZ7J04" enable mode 3840x2160@59.997Hz position 0,0 scale 1.5
+}
+
+profile laptop-dell-dp6 {
+    output eDP-1 enable mode 1920x1080@60.031Hz position 0,0 scale 1
+    output "Dell Inc. DELL U3223QE 7TZ7J04" enable mode 3840x2160@59.997Hz position 1920,0 scale 1.5
+    output DP-6 enable position 4480,0 scale 1
+}
