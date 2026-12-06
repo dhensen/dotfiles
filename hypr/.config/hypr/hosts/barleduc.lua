@@ -205,7 +205,7 @@ hl.config({
     dwindle    = { preserve_split = false, force_split = 0 },
     input      = { kb_layout = "", numlock_by_default = false },
 })
-hl.animation({ leaf = "layers",  enabled = true })
+hl.animation({ leaf = "layers",  enabled = true, speed = 3.81, bezier = "easeOutQuint" }) -- Hyprland default
 hl.animation({ leaf = "fadeIn",  enabled = true, speed = 2, bezier = "quick" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 2, bezier = "quick" })
 
