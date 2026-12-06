@@ -13,22 +13,15 @@ fi
 # This one only prompts if the key has not already been added
 #ssh-add -l | grep -q `ssh-keygen -lf ~/.ssh/id_rsa  | awk '{print $2}'` || ssh-add -q ~/.ssh/id_rsa
 
-path_prepend_once "$HOME/.poetry/bin"
-
-
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/home/dino/google-cloud-sdk/path.zsh.inc' ]; then . '/home/dino/google-cloud-sdk/path.zsh.inc'; fi
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/home/dino/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/dino/google-cloud-sdk/completion.zsh.inc'; fi
 
-export AWS_EC2_METADATA_DISABLED=true
-
-eval "$(pyenv init -)"
 typeset -U path PATH
 
 unset SESSION_MANAGER
-eval "$(direnv hook zsh)"
 
 alias vim=nvim
 alias sk="screenkey -s large --scr 1 -p bottom --geometry 500x300+1670+1200"
