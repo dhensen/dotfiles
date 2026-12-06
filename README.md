@@ -50,3 +50,48 @@ source "$HOME/.config/dotfiles/secrets.env"
 ```
 
 Never commit `secrets.env` or paste real keys into tracked configuration files.
+
+## Switching barleduc to master (pending)
+
+barleduc's setup was merged into `master` on 2026-12-06 (`hypr/.config/hypr/hosts/barleduc.lua`,
+`waybar/.config/waybar/barleduc/`, `scripts/bin/zshrc_barleduc`), but the machine itself
+still has the old `barleduc` branch checked out. `~/dotfiles` is the live config, and
+Hyprland reloads `hyprland.lua` on every write, so switch in one step, never via an
+older local `master`.
+
+Run on barleduc, in a terminal inside Hyprland:
+
+```sh
+cd ~/dotfiles
+git status                      # note anything uncommitted
+git stash push -m "barleduc before master switch"   # only if there was something
+git fetch --prune
+git checkout -B master origin/master                # one step to the current master
+git branch -u origin/master
+```
+
+Clean up links to files that no longer exist (`~/.zshenv` and `~/.config/sway`), then
+link the packages that are new on master:
+
+```sh
+find ~ -maxdepth 3 -xtype l -lname '*dotfiles*' -print -delete
+stow -n -v hypr waybar kanshi zsh -t ~              # dry run first, then without -n
+```
+
+Check Hyprland, then log out and back in so the session starts from the new files
+(waybar now reads `~/.config/waybar/barleduc/`, hypridle `~/.config/hypr/hosts/barleduc/`):
+
+```sh
+Hyprland --verify-config --config ~/.config/hypr/hyprland.lua   # expect "config ok"
+hyprctl reload && hyprctl configerrors                          # expect no output
+zsh -lic 'echo $ZSH_THEME'                                      # expect gianu
+```
+
+After logging back in, check `Super+/` (key binds), the lock screen (`Super+Escape`) and
+waybar. When all is well, delete the old branch from any machine:
+
+```sh
+git tag archive/barleduc origin/barleduc && git push origin --delete barleduc
+```
+
+Then remove this section.
