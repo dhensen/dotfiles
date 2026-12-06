@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Show the live Hyprland key binds (from `hyprctl binds`) in rofi; press again to close.
+# Only binds with a description are listed.
+
+if pkill -f 'rofi.*Hyprland keybinds'; then exit 0; fi
+
+hyprctl binds -j | jq -r '
+    def mods:
+        [ (if . / 64 % 2 >= 1 then "SUPER" else empty end),
+          (if . / 4  % 2 >= 1 then "CTRL"  else empty end),
+          (if . / 8  % 2 >= 1 then "ALT"   else empty end),
+          (if . / 1  % 2 >= 1 then "SHIFT" else empty end) ];
+    .[]
+    | select(.has_description)
+    | ((.modmask | floor | mods) + [.key | {"mouse:272": "LMB", "mouse:273": "RMB", "mouse_down": "SCROLL DOWN", "mouse_up": "SCROLL UP"}[.] // ascii_upcase]) as $combo
+    | "\($combo | join(" + "))\t\(.description)"
+' | column -t -s $'\t' | rofi -dmenu -i -p "Hyprland keybinds" -no-custom >/dev/null

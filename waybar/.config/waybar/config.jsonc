@@ -1,0 +1,105 @@
+// waybar: Wayland counterpart of polybar (polybar/.config/polybar/config.ini).
+// Same modules and Rose Pine Moon colors; started by hyprland.lua.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 24,
+    "spacing": 0,
+
+    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": [
+        "custom/reboot",
+        "network#wifi",
+        "network#eth",
+        "memory",
+        "custom/cputemp",
+        "pulseaudio",
+        "idle_inhibitor",
+        "tray",
+        "custom/power"
+    ],
+
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "all-outputs": false
+    },
+
+    "hyprland/window": {
+        "max-length": 90,
+        "separate-outputs": true
+    },
+
+    "clock": {
+        "interval": 5,
+        "timezone": "Europe/Amsterdam",
+        "format": "<span color='#908caa'>{:%a %d %b}</span>  <span color='#9ccfd8'>{:%H:%M}</span>",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+    },
+
+    // kernel was upgraded: modules for the running kernel are gone
+    "custom/reboot": {
+        "exec": "test -d /lib/modules/$(uname -r) || echo 'reboot required'",
+        "interval": 600,
+        "format": "󰜉 {}"
+    },
+
+    "network#wifi": {
+        "interface": "wl*",
+        "interval": 10,
+        "format-wifi": "<span color='#9ccfd8'>󰖩</span> {essid}",
+        "format-disconnected": "",
+        "format-ethernet": "",
+        "format-linked": "",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname} via {gwaddr}"
+    },
+
+    "network#eth": {
+        "interface": "e*",
+        "interval": 10,
+        "format-ethernet": "<span color='#9ccfd8'>󰈀</span> {ipaddr}",
+        "format-disconnected": "",
+        "format-wifi": "",
+        "format-linked": "",
+        "tooltip-format": "{ifname} via {gwaddr}"
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": "<span color='#9ccfd8'>󰍛</span> {used:0.1f}G",
+        "tooltip-format": "{used:0.1f} GiB of {total:0.1f} GiB used"
+    },
+
+    "custom/cputemp": {
+        "exec": "~/bin/waybar-cputemp",
+        "return-type": "json",
+        "interval": 3,
+        "format": "<span color='#9ccfd8'>󰔏</span> {}"
+    },
+
+    "pulseaudio": {
+        "format": "<span color='#9ccfd8'>{icon}</span> {volume}%",
+        "format-muted": "󰝟 muted",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "on-click-right": "pavucontrol",
+        "tooltip-format": "{desc}"
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "tooltip-format-activated": "Keep awake: on. Screen won't lock or turn off.",
+        "tooltip-format-deactivated": "Keep awake: off. Locks after 5 minutes idle."
+    },
+
+    "tray": {
+        "icon-size": 18,
+        "spacing": 6
+    },
+
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip": false,
+        "on-click": "~/bin/prompt_signout"
+    }
+}

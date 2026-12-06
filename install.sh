@@ -5,7 +5,7 @@ set -e
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 # Arch Linux dependencies
-yay -S --needed --noconfirm $(cat "$DIR/dependencies")
+yay -S --needed --noconfirm $(grep -v "^#" "$DIR/dependencies")
 
 # using stow to deploy dotfiles
 cd "$DIR" && stow */ -t "$HOME"

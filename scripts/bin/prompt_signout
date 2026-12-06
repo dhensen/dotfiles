@@ -18,7 +18,11 @@ done
 IFS=$I
 
 if [ "$EXIT" = "Yes" ]; then
-  close_bspwm
+  if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    hyprctl dispatch 'hl.dsp.exit()'
+  else
+    close_bspwm
+  fi
 fi
 
 

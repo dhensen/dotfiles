@@ -16,6 +16,11 @@ if [ -z "$dir" ]; then
     exit 1
 fi
 
+# Wayland: wait until awww-daemon is up (it starts alongside this script)
+if [ -n "$WAYLAND_DISPLAY" ]; then
+    for _ in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.2; done
+fi
+
 last=
 while true; do
     mapfile -d '' images < <(find -L "$dir" -maxdepth 1 -type f \
@@ -31,8 +36,13 @@ while true; do
                 pick=${images[RANDOM % ${#images[@]}]}
             done
         fi
-        # --no-fehbg: don't rewrite ~/.fehbg every rotation
-        feh --no-fehbg --bg-fill "$pick" && last=$pick
+        if [ -n "$WAYLAND_DISPLAY" ]; then
+            # Hyprland: awww-daemon (started by hyprland.lua) fades to the new image
+            awww img --transition-type fade --transition-duration 1 "$pick" && last=$pick
+        else
+            # --no-fehbg: don't rewrite ~/.fehbg every rotation
+            feh --no-fehbg --bg-fill "$pick" && last=$pick
+        fi
     fi
 
     sleep "$interval"

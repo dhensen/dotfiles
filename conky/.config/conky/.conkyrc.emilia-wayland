@@ -1,0 +1,5 @@
+-- Hyprland (Wayland) variant of .conkyrc.emilia: same layout and text,
+-- drawn with conky's Wayland output instead of an X11 desktop window.
+dofile(os.getenv("HOME") .. "/.config/conky/.conkyrc.emilia")
+conky.config.out_to_x = false
+conky.config.out_to_wayland = true

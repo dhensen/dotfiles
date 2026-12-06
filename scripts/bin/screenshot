@@ -1,0 +1,18 @@
+#!/bin/bash
+# Wayland screenshots (Hyprland), counterpart of the maim/xclip/flameshot binds in sxhkdrc.
+#   full      whole screen, saved to ~/Pictures/screenshots and copied
+#   region    selected region, saved and copied
+#   clip      selected region, copied only
+#   annotate  selected region, opened in satty to draw on (like flameshot gui)
+set -o pipefail
+dir=~/Pictures/screenshots
+mkdir -p "$dir"
+file="$dir/$(date +%F-%H%M%S)_grim.png"
+
+case "${1:-full}" in
+    full)     grim - | tee "$file" | wl-copy --type image/png ;;
+    region)   geo=$(slurp) || exit 0; grim -g "$geo" - | tee "$file" | wl-copy --type image/png ;;
+    clip)     geo=$(slurp) || exit 0; grim -g "$geo" - | wl-copy --type image/png; exit ;;
+    annotate) geo=$(slurp) || exit 0; grim -g "$geo" - | satty --filename - --output-filename "$file" --copy-command wl-copy; exit ;;
+    *) echo "usage: screenshot full|region|clip|annotate" >&2; exit 2 ;;
+esac && notify-send "Screenshot taken" -t 1500

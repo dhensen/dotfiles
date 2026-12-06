@@ -39,3 +39,18 @@ terminus-font
 ttf-roboto-mono
 ttf-font-awesome
 xss-lock
+
+# Hyprland session (alongside bspwm)
+hyprland
+hyprlock
+hypridle
+hyprpolkitagent
+waybar
+gammastep
+awww
+grim
+slurp
+wl-clipboard
+satty
+xdg-desktop-portal-hyprland
+qt6-wayland

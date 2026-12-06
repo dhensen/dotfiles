@@ -1,0 +1,91 @@
+/* waybar: Rose Pine Moon, matching polybar's config.ini */
+
+@define-color base    rgba(35, 33, 54, 0.90);
+@define-color overlay #393552;
+@define-color muted   #6e6a86;
+@define-color subtle  #908caa;
+@define-color text    #e0def4;
+@define-color love    #eb6f92;
+@define-color gold    #f6c177;
+@define-color foam    #9ccfd8;
+@define-color iris    #c4a7e7;
+
+* {
+    font-family: "FiraCode Nerd Font Propo";
+    font-size: 13px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: @base;
+    color: @text;
+}
+
+tooltip {
+    background: @base;
+    border: 1px solid @overlay;
+}
+
+/* workspaces: like polybar's bspwm module */
+#workspaces button {
+    padding: 0 10px;
+    color: @muted;
+    background: transparent;
+    box-shadow: none;
+}
+#workspaces button:not(.empty) {
+    color: @iris;
+}
+#workspaces button.active {
+    color: @text;
+    background: @overlay;
+    box-shadow: inset 0 -2px @foam;
+}
+#workspaces button.urgent {
+    color: @love;
+}
+#workspaces button:hover {
+    background: @overlay;
+}
+
+#window {
+    color: @subtle;
+    padding-left: 6px;
+}
+
+#custom-reboot,
+#network,
+#memory,
+#custom-cputemp,
+#pulseaudio,
+#idle_inhibitor,
+#tray,
+#custom-power {
+    padding: 0 9px;
+}
+
+#custom-reboot {
+    color: @love;
+}
+
+#custom-cputemp.warm {
+    color: @gold;
+}
+#custom-cputemp.hot {
+    color: @love;
+}
+
+#pulseaudio.muted {
+    color: @muted;
+}
+
+#idle_inhibitor.activated {
+    color: @gold;
+}
+
+#custom-power {
+    color: @love;
+    padding-right: 12px;
+}
