@@ -51,27 +51,28 @@ source "$HOME/.config/dotfiles/secrets.env"
 
 Never commit `secrets.env` or paste real keys into tracked configuration files.
 
-## Switching barleduc to master (pending)
+## Switching barleduc to main (pending)
 
-barleduc's setup was merged into `master` on 2026-12-06 (`hypr/.config/hypr/hosts/barleduc.lua`,
+barleduc's setup was merged into `main` (then `master`) on 2026-12-06 (`hypr/.config/hypr/hosts/barleduc.lua`,
 `waybar/.config/waybar/barleduc/`, `scripts/bin/zshrc_barleduc`), but the machine itself
 still has the old `barleduc` branch checked out. `~/dotfiles` is the live config, and
 Hyprland reloads `hyprland.lua` on every write, so switch in one step, never via an
-older local `master`.
+older local `main`/`master`.
 
 Run on barleduc, in a terminal inside Hyprland:
 
 ```sh
 cd ~/dotfiles
 git status                      # note anything uncommitted
-git stash push -m "barleduc before master switch"   # only if there was something
+git stash push -m "barleduc before main switch"   # only if there was something
 git fetch --prune
-git checkout -B master origin/master                # one step to the current master
-git branch -u origin/master
+git checkout -B main origin/main                    # one step to the current main
+git branch -u origin/main
+git branch -D master 2>/dev/null                    # old local branch, if any
 ```
 
 Clean up links to files that no longer exist (`~/.zshenv` and `~/.config/sway`), then
-link the packages that are new on master:
+link the packages that are new on main:
 
 ```sh
 find ~ -maxdepth 3 -xtype l -lname '*dotfiles*' -print -delete
