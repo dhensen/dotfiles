@@ -1,0 +1,2 @@
+# emilia: sourced by ~/.zshrc before oh-my-zsh loads
+ZSH_THEME="gianu"

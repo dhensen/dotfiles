@@ -17,7 +17,10 @@ export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 
 export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="robbyrussell"
+# Per-host settings that must exist before oh-my-zsh loads (such as the theme)
+# go in ~/bin/zshrc_pre_$HOST; everything else goes in ~/bin/zshrc_$HOST.
+[ -f "$HOME/bin/zshrc_pre_$HOST" ] && . "$HOME/bin/zshrc_pre_$HOST"
+ZSH_THEME="${ZSH_THEME:-robbyrussell}"
 
 COMPLETION_WAITING_DOTS="true"
 HIST_STAMPS="yyyy-mm-dd"
