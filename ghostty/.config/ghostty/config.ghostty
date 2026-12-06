@@ -1,0 +1,12 @@
+# Reload settings: Ctrl+Shift+,
+font-family = IosevkaTerm Nerd Font Mono
+font-size = 12
+theme = TokyoNight Night
+
+cursor-style-blink = false
+
+window-padding-x = 0
+window-padding-y = 0
+window-padding-color = extend
+
+keybind = f11=toggle_fullscreen

@@ -25,12 +25,16 @@ else
 fi
 
 export WINIT_X11_SCALE_FACTOR=1
-PATH="$HOME/.local/bin:$PATH"
+PATH="$HOME/.cargo/bin:$HOME/bin:$HOME/.local/bin:$PATH"
 
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 if command -v pyenv >/dev/null 2>&1; then
   eval "$(pyenv init -)"
+fi
+
+if [[ -r "$HOME/.config/dotfiles/secrets.env" ]]; then
+  source "$HOME/.config/dotfiles/secrets.env"
 fi
 
 export PATH
