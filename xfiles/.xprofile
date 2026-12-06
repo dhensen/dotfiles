@@ -24,11 +24,6 @@ if [ "$GDMSESSION" = "bspwm" ]; then
     setxkbmap -layout us,us -variant ,alt-intl -option grp:shifts_toggle
     xset r rate 180 30
 
-    # Trust mouse (09da:9066): swap buttons 8 and 9 so back/forward are right
-    if lsusb | grep -q '09da:9066'; then
-        xmodmap -e 'pointer = 1 2 3 4 5 6 7 9 8 10 11 12'
-    fi
-
     # java apps misbehave with non-reparenting WMs
     export _JAVA_AWT_WM_NONREPARENTING=1
 else
