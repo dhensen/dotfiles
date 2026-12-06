@@ -1,5 +1,21 @@
--- Hyprland (Wayland) variant of .conkyrc.emilia: same layout and text,
--- drawn with conky's Wayland output instead of an X11 desktop window.
+-- Hyprland variant of .conkyrc.emilia: same layout and text.
+-- conky 1.25's own Wayland output crashes (set_font assertion, even on a
+-- minimal config), so this runs through Xwayland as a normal window. Hyprland
+-- keeps it on the hidden "dashboard" workspace; Super+I shows it (hyprland.lua).
 dofile(os.getenv("HOME") .. "/.config/conky/.conkyrc.emilia")
-conky.config.out_to_x = false
-conky.config.out_to_wayland = true
+
+conky.config.out_to_x = nil
+conky.config.output_backend = "x11"
+conky.config.own_window_type = "normal"      -- a desktop window has no meaning on Wayland
+conky.config.own_window_hints = "undecorated"
+conky.config.own_window_class = "Conky"
+
+-- the NV-CONTROL X extension doesn't exist under Xwayland: ask nvidia-smi instead
+local function smi(field)
+    return "${execi 5 nvidia-smi --query-gpu=" .. field .. " --format=csv,noheader,nounits}"
+end
+conky.text = conky.text
+    :gsub("%${nvidia temp}",    smi("temperature.gpu"))
+    :gsub("%${nvidia gpuutil}", smi("utilization.gpu"))
+    :gsub("%${nvidia memused}", smi("memory.used"))
+    :gsub("%${nvidia memmax}",  smi("memory.total"))

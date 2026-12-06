@@ -109,6 +109,11 @@ hl.window_rule({ name = "spotify",    match = { class = "^(Spotify|spotify)$" },
 hl.window_rule({ name = "floaters",   match = { class = "^(Skype|gnome-calculator|org.gnome.Calculator|xcalc|XCalc|Gtkdialog|gtkdialog)$" }, float = true })
 hl.window_rule({ name = "pip",        match = { title = "^(Picture-in-Picture)$" }, float = true, pin = true })
 
+-- conky dashboard: lives on the hidden "dashboard" workspace, Super+I shows it
+-- (conky can't sit below windows on Wayland the way it did on the bspwm desktop)
+hl.window_rule({ name = "conky", match = { class = "^(Conky)$" },
+                 workspace = "special:dashboard silent", float = true, center = true, no_initial_focus = true })
+
 -------------------
 ---- KEYBINDS -----
 -------------------
@@ -199,6 +204,7 @@ hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, descripti
 bind(mod .. " + RETURN", run("alacritty"), "Terminal")
 bind(mod .. " + SPACE",  run("rofi -show combi"), "Launcher")
 bind(mod .. " + D",      run("dunstctl context"), "Notification actions")
+bind(mod .. " + I",      hl.dsp.workspace.toggle_special("dashboard"), "Show/hide conky dashboard")
 bind(mod .. " + U",      run(bin .. "switch_sound_profiles"), "Switch sound profile")
 bind(mod .. " + N",      run("feh " .. home .. "/mollie-retry-schema.png"), "Mollie retry schema")
 bind("XF86HomePage",     run("chromium google.com"), "Browser")
@@ -234,7 +240,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd(bin .. "wallpaper.sh")
+    -- processes started by a previous bspwm session survive logout; replace them
+    hl.exec_cmd("sh -c 'pkill -x wallpaper.sh; exec " .. bin .. "wallpaper.sh'")
 end)
 
 -------------------

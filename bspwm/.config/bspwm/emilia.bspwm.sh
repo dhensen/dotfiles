@@ -18,6 +18,7 @@ run_once lxpolkit                 # polkit password prompts
 run_once 1password --silent
 
 pkill redshift
+pkill -x gammastep; pkill -f gammastep-indicator   # left over from a Hyprland session
 redshift-gtk -m randr -r -l 52.0685:4.5094 -t 5700:1500 &
 
 pkill -x picom

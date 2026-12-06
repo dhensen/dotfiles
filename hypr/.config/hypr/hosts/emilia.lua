@@ -26,9 +26,11 @@ hl.config({
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("1password --silent")
-    -- night light, as redshift-gtk did (with a tray icon)
+    -- night light, as redshift-gtk did (with a tray icon); redshift from bspwm may still run
+    hl.exec_cmd("pkill -x redshift-gtk; pkill -x redshift")
     hl.exec_cmd("gammastep-indicator -l 52.0685:4.5094 -t 5700:1500")
     hl.exec_cmd("conky -c " .. os.getenv("HOME") .. "/.config/conky/.conkyrc.emilia-wayland")
     -- notify when earlyoom kills something
-    hl.exec_cmd([[sh -c 'sleep 5; journalctl -S "$(date "+%F %T")" --no-pager -f -u earlyoom.service | grep --line-buffered sending | notifier EarlyOOM']])
+    -- notify when earlyoom kills something (once: bspwm may have left one running)
+    hl.exec_cmd([[sh -c 'pgrep -f "^journalctl .*earlyoom" >/dev/null && exit; sleep 5; journalctl -S "$(date "+%F %T")" --no-pager -f -u earlyoom.service | grep --line-buffered sending | notifier EarlyOOM']])
 end)
