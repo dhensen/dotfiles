@@ -119,7 +119,6 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
     # plain ssh-add loads every default key (id_rsa, id_ed25519, ...); not on macOS
     alias sa='ssh-add'
     alias bim=vim
-    alias sa='ssh-add ~/.ssh/id_ed25519 ~/.ssh/id_rsa'
 
     if [ -f ~/.dircolors ]; then
         eval "$(dircolors ~/.dircolors)"
