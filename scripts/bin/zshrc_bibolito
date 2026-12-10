@@ -1,3 +1,2 @@
 # bibolito (Z13, KDE Plasma): sourced by ~/.zshrc
-export BROWSER=google-chrome-stable
 export SUDO_ASKPASS=/usr/bin/ksshaskpass

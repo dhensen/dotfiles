@@ -51,6 +51,19 @@ source "$HOME/.config/dotfiles/secrets.env"
 
 Never commit `secrets.env` or paste real keys into tracked configuration files.
 
+## Default browser
+
+Links open in the browser that is already running. `$BROWSER` and the desktop's
+http/https handler both point at `~/bin/browser`, which picks the running browser.
+When several are running it picks the one focused last on Hyprland, or the first in
+`$BROWSER_ORDER` elsewhere. When none is running it starts the first one in that list.
+Run once per machine, so desktop apps use it too:
+
+```sh
+~/bin/browser --install    # writes net.local.browser.desktop, sets it for http/https
+~/bin/browser --which      # the browser a link would open in right now
+```
+
 ## Switching barleduc to main (pending)
 
 barleduc's setup was merged into `main` (then `master`) on 2026-12-06 (`hypr/.config/hypr/hosts/barleduc.lua`,
@@ -77,6 +90,7 @@ link the packages that are new on main:
 ```sh
 find ~ -maxdepth 3 -xtype l -lname '*dotfiles*' -print -delete
 stow -n -v hypr waybar kanshi zsh -t ~              # dry run first, then without -n
+~/bin/browser --install                             # links open in the running browser
 ```
 
 Check Hyprland, then log out and back in so the session starts from the new files

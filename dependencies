@@ -54,3 +54,4 @@ wl-clipboard
 satty
 xdg-desktop-portal-hyprland
 qt6-wayland
+xdg-utils

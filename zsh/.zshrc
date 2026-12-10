@@ -131,7 +131,8 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
         eval "$(dircolors ~/.dircolors)"
     fi
 
-    command -v firefox >/dev/null && export BROWSER=firefox
+    # the browser that is already running, see ~/bin/browser
+    export BROWSER="$HOME/bin/browser"
     export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
     if [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then

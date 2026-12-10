@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Open URLs in the browser that is already running, or start the preferred one.
+# $BROWSER (zsh/.zshrc) and the desktop's http/https handler both point here.
+#
+#   browser [URL...]    open the URLs
+#   browser --which     print the browser it would use, open nothing
+#   browser --install   once per machine: make this the http/https handler
+#
+# Running means the instance that a plain `google-chrome-stable URL` or `firefox URL`
+# reaches: a live process holds the lock on its normal profile. Chrome started by
+# DevTools MCP or Playwright, and Tor Browser, have profiles elsewhere and don't count.
+# Several running: on Hyprland the one whose window was focused last, elsewhere the
+# first in $BROWSER_ORDER. None running: the first installed one in $BROWSER_ORDER.
+# It never falls back to xdg-open, which would call this script again.
+
+set -uo pipefail
+
+case $HOSTNAME in
+    bibolito) default_order="google-chrome-stable firefox chromium" ;;
+    *)        default_order="firefox google-chrome-stable chromium" ;;
+esac
+read -ra order <<<"${BROWSER_ORDER:-$default_order}"
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+
+pid_runs() { # <pid> <binary name pattern>
+    local exe
+    exe=$(readlink "/proc/$1/exe" 2>/dev/null) || return 1
+    exe=${exe% (deleted)} # the binary was replaced by an update while running
+    # shellcheck disable=SC2053 # $2 is a pattern
+    [[ ${exe##*/} == $2 ]]
+}
+
+chromium_running() { # <profile dir> <binary>; SingletonLock -> HOSTNAME-PID
+    local target
+    target=$(readlink "$1/SingletonLock" 2>/dev/null) || return 1
+    pid_runs "${target##*-}" "$2"
+}
+
+firefox_running() { # any profile's lock -> IP:+PID
+    local lock target
+    for lock in "$HOME"/.mozilla/firefox/*/lock "$config"/mozilla/firefox/*/lock; do
+        target=$(readlink "$lock" 2>/dev/null) || continue
+        pid_runs "${target##*+}" 'firefox*' && return 0
+    done
+    return 1
+}
+
+running() { # <command>
+    case $1 in
+        google-chrome-stable) chromium_running "$config/google-chrome" chrome ;;
+        chromium)             chromium_running "$config/chromium" chromium ;;
+        firefox)              firefox_running ;;
+        *)                    return 1 ;;
+    esac
+}
+
+hypr_last_focused() { # running browsers, most recently focused window first
+    [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 0
+    command -v hyprctl >/dev/null && command -v jq >/dev/null || return 0
+    hyprctl clients -j 2>/dev/null | jq -r '
+        map(select(.class == "google-chrome" or .class == "chromium" or .class == "firefox"))
+        | sort_by(.focusHistoryID) | .[].class' 2>/dev/null |
+        while read -r class; do
+            case $class in
+                google-chrome) cmd=google-chrome-stable ;;
+                *)             cmd=$class ;;
+            esac
+            running "$cmd" && echo "$cmd"
+        done
+}
+
+choose() {
+    local b
+    b=$(hypr_last_focused | head -n1)
+    [[ -n $b ]] && { echo "$b"; return; }
+    for b in "${order[@]}"; do running "$b" && { echo "$b"; return; }; done
+    for b in "${order[@]}"; do command -v "$b" >/dev/null && { echo "$b"; return; }; done
+    echo "browser: none of these is installed: ${order[*]}" >&2
+    return 1
+}
+
+install_handler() {
+    local apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+    local desktop=net.local.browser.desktop
+    local self
+    self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+    command -v xdg-mime >/dev/null || { echo "browser: xdg-mime is missing (xdg-utils)" >&2; return 1; }
+    mkdir -p "$apps"
+    cat >"$apps/$desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Running browser
+Comment=Open links in the browser that is already running
+Exec="$self" %U
+Icon=web-browser
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+EOF
+    xdg-mime default "$desktop" x-scheme-handler/http x-scheme-handler/https || return 1
+    command -v update-desktop-database >/dev/null && update-desktop-database "$apps" 2>/dev/null
+    command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1
+    echo "http/https links now open with $apps/$desktop"
+}
+
+case ${1:-} in
+    --which)   choose ;;
+    --install) install_handler ;;
+    *)
+        b=$(choose) || exit 1
+        # detached and quiet: callers like `gh browse` or Python's webbrowser wait for
+        # the command, which would block for the browser's whole life if it starts here
+        setsid -f "$b" "$@" >/dev/null 2>&1
+        ;;
+esac

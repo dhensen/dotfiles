@@ -10,6 +10,9 @@ yay -S --needed --noconfirm $(grep -v "^#" "$DIR/dependencies")
 # using stow to deploy dotfiles
 cd "$DIR" && stow */ -t "$HOME"
 
+# http/https links open in the browser that is already running
+"$DIR/scripts/bin/browser" --install
+
 if [ -n "$DISPLAY" ]; then
     xrdb -merge ~/.Xresources
 fi
